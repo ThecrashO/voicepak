@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CrashFlow"
+rootProject.name = "VoicePak"
 include(":app")

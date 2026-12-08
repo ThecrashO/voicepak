@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.CrashFlow" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.VoicePak" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/cf_accent</item>
         <item name="colorPrimaryVariant">@color/cf_accent_press</item>
         <item name="colorOnPrimary">@color/cf_text</item>

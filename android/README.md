@@ -1,18 +1,18 @@
-# Crash Flow · Android
+# VoicePak · Android
 
 မြန်မာ voice-to-text keyboard (Gemini API key) — **Play Store မလို**၊ APK sideload။
 
-Desktop Crash Flow လိုပဲ: ခလုတ် **ဖိထား → ပြော → လွှတ်** → စာဝင်။
+Desktop VoicePak လိုပဲ: ခလုတ် **ဖိထား → ပြော → လွှတ်** → စာဝင်။
 
 ## Desktop မရှိရင် (အကြံပြု)
 
 1. Phone မှာ တိုက်ရိုက် Download:
-   - https://github.com/ThecrashO/crash-flow/releases/latest/download/CrashFlow-android.apk
-   - သို့မဟုတ် https://crashflow.thecrasho.com/ က **Android APK Download**
+   - https://github.com/ThecrashO/voicepak/releases/latest/download/VoicePak-android.apk
+   - သို့မဟုတ် https://voicepak.thecrasho.com/ က **Android APK Download**
 2. Phone မှာ **Install unknown apps** ခွင့်ပြု → APK ထည့်
 3. App ဖွင့် → **Gemini API key** ထည့် → သိမ်း
-4. **Keyboard ဖွင့်မယ်** → Crash Flow Voice ON
-5. **Keyboard ရွေးမယ်** → Crash Flow Voice
+4. **Keyboard ဖွင့်မယ်** → VoicePak ON
+5. **Keyboard ရွေးမယ်** → VoicePak
 6. **Mic ခွင့်ပြုမယ်**
 7. မည်သည့် app မဆို စာရိုက်ကွက် နှိပ် →
    - အောက်ခြေ **EN ↔ မြန်မာ** နဲ့ typing keyboard ပြောင်း
@@ -48,5 +48,5 @@ Phone မှာ **Install unknown apps** ခွင့်ပြုပြီး AP
 ## သိထားရန်
 
 - Internet လိုပါတယ်
-- Myanmar မှာ Gemini key ယူဖို့ VPN လိုနိုင် (desktop Crash Flow README နဲ့ တူ)
+- Myanmar မှာ Gemini key ယူဖို့ VPN လိုနိုင် (desktop VoicePak README နဲ့ တူ)
 - Live streaming transcription ကို နောက်အဆင့် ထည့်မယ် — ယခုက hold-to-talk batch WAV

@@ -1,4 +1,4 @@
-"""macOS pieces of Crash Flow: the floating pill window, global hotkeys, paste,
+"""macOS pieces of VoicePak: the floating pill window, global hotkeys, paste,
 beeps, start-at-login, the single-instance lock and the permission checks.
 
 Everything that touches AppKit runs on the main thread (the Tk thread), because
@@ -198,14 +198,14 @@ class MacKeyboardListener(pkb.Listener):
     def _create_event_tap(self):
         self._event_tap = super()._create_event_tap()
         if self._event_tap is None:
-            logging.getLogger("Crash Flow").warning("macOS keyboard event tap could not start")
+            logging.getLogger("VoicePak").warning("macOS keyboard event tap could not start")
         return self._event_tap
 
     def _handler(self, proxy, event_type, event, refcon):
         if event_type == Quartz.kCGEventTapDisabledByTimeout:
             if self._event_tap is not None and Quartz.CGPreflightListenEventAccess():
                 Quartz.CGEventTapEnable(self._event_tap, True)
-                logging.getLogger("Crash Flow").info("Re-enabled macOS keyboard event tap after timeout")
+                logging.getLogger("VoicePak").info("Re-enabled macOS keyboard event tap after timeout")
             return event
         if event_type == Quartz.kCGEventTapDisabledByUserInput:
             return event
@@ -273,7 +273,7 @@ def clipboard_text():
 
 def send_paste():
     if not Quartz.CGPreflightPostEventAccess():
-        logging.getLogger("Crash Flow").warning("macOS denied automatic paste; the transcript was copied to the clipboard")
+        logging.getLogger("VoicePak").warning("macOS denied automatic paste; the transcript was copied to the clipboard")
         return
     # Post Command-V directly so typing a literal "v" does not depend on
     # the active input source (for example, a Burmese keyboard layout).

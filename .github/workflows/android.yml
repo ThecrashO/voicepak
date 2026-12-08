@@ -38,22 +38,22 @@ jobs:
         run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
 
       - name: Name APK for download
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk CrashFlow-android.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk VoicePak-android.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CrashFlow-android-debug
-          path: CrashFlow-android.apk
+          name: VoicePak-android-debug
+          path: VoicePak-android.apk
           if-no-files-found: error
 
       # Publish to the latest GitHub Release so the site can use:
-      # https://github.com/ThecrashO/crash-flow/releases/latest/download/CrashFlow-android.apk
+      # https://github.com/ThecrashO/voicepak/releases/latest/download/VoicePak-android.apk
       - name: Attach APK to latest Release
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=$(gh release view --json tagName -q .tagName)
-          echo "Uploading CrashFlow-android.apk to $TAG"
-          gh release upload "$TAG" CrashFlow-android.apk --clobber
+          echo "Uploading VoicePak-android.apk to $TAG"
+          gh release upload "$TAG" VoicePak-android.apk --clobber

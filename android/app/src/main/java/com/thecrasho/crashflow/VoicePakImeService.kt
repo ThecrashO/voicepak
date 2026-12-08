@@ -24,7 +24,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class CrashFlowImeService : InputMethodService() {
+class VoicePakImeService : InputMethodService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var prefs: Prefs
     private var recorder: WavRecorder? = null
@@ -251,7 +251,7 @@ class CrashFlowImeService : InputMethodService() {
         return TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
-            setTextColor(ContextCompat.getColor(this@CrashFlowImeService, R.color.cf_text))
+            setTextColor(ContextCompat.getColor(this@VoicePakImeService, R.color.cf_text))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
             setBackgroundResource(if (action) R.drawable.bg_key_action else R.drawable.bg_key)
             isClickable = true

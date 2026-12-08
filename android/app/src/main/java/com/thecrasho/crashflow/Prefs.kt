@@ -3,7 +3,7 @@ package com.thecrasho.crashflow
 import android.content.Context
 
 class Prefs(context: Context) {
-    private val sp = context.applicationContext.getSharedPreferences("crash_flow", Context.MODE_PRIVATE)
+    private val sp = context.applicationContext.getSharedPreferences("voicepak", Context.MODE_PRIVATE)
 
     var apiKey: String
         get() = sp.getString(KEY_API, "")?.trim().orEmpty()

@@ -27,7 +27,7 @@ jobs:
         run: python -c "import crash_flow as m; m.make_icon(m.STATE_COLORS['idle'], 256).save('icon.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
 
       - name: Build exe
-        run: pyinstaller --noconfirm --onefile --windowed --name CrashFlow --icon icon.ico --hidden-import pystray._win32 --exclude-module platform_mac crash_flow.py
+        run: pyinstaller --noconfirm --onefile --windowed --name VoicePak --icon icon.ico --hidden-import pystray._win32 --exclude-module platform_mac crash_flow.py
 
       - name: Build installer
         shell: pwsh
@@ -43,8 +43,8 @@ jobs:
         with:
           name: windows
           path: |
-            dist/CrashFlow.exe
-            dist/CrashFlow-Setup.exe
+            dist/VoicePak.exe
+            dist/VoicePak-Setup.exe
 
   macos:
     strategy:
@@ -53,10 +53,10 @@ jobs:
         include:
           - runner: macos-latest      # Apple Silicon (M1 and newer)
             name: macos
-            zip: CrashFlow-mac.zip
+            zip: VoicePak-mac.zip
           - runner: macos-15-intel    # Intel Macs
             name: macos-intel
-            zip: CrashFlow-mac-intel.zip
+            zip: VoicePak-mac-intel.zip
     runs-on: ${{ matrix.runner }}
     name: ${{ matrix.name }}
     steps:
@@ -76,29 +76,29 @@ jobs:
         run: |
           uname -m
           python -c "import crash_flow as m; m.make_icon(m.STATE_COLORS['idle'], 512).save('icon.png')"
-          pyinstaller --noconfirm --windowed --name CrashFlow --icon icon.png \
-            --osx-bundle-identifier com.thecrasho.myanmarflow \
+          pyinstaller --noconfirm --windowed --name VoicePak --icon icon.png \
+            --osx-bundle-identifier com.thecrasho.voicepak \
             --hidden-import pystray._darwin --exclude-module platform_win crash_flow.py
           version="${GITHUB_REF_NAME#v}"; [ "$GITHUB_REF_TYPE" = "tag" ] || version="0.0.0"
-          plist=dist/CrashFlow.app/Contents/Info.plist
+          plist=dist/VoicePak.app/Contents/Info.plist
           setkey() {  # set a key, adding it if PyInstaller didn't
             /usr/libexec/PlistBuddy -c "Set :$1 $3" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "$plist"
           }
           setkey CFBundleShortVersionString string "$version"
-          setkey CFBundleDisplayName string "'Crash Flow'"
+          setkey CFBundleDisplayName string "'VoicePak'"
           setkey LSUIElement bool true
-          setkey NSMicrophoneUsageDescription string "'Crash Flow listens while you hold the hotkey and turns your speech into text.'"
+          setkey NSMicrophoneUsageDescription string "'VoicePak listens while you hold the hotkey and turns your speech into text.'"
           # Editing Info.plist breaks PyInstaller's ad-hoc signature; Apple Silicon won't run unsigned code.
-          codesign --force --deep --sign - dist/CrashFlow.app
-          file dist/CrashFlow.app/Contents/MacOS/CrashFlow
-          ditto -c -k --keepParent dist/CrashFlow.app "dist/${{ matrix.zip }}"
+          codesign --force --deep --sign - dist/VoicePak.app
+          file dist/VoicePak.app/Contents/MacOS/VoicePak
+          ditto -c -k --keepParent dist/VoicePak.app "dist/${{ matrix.zip }}"
 
       - name: Smoke test (built app starts)
         run: |
-          dist/CrashFlow.app/Contents/MacOS/CrashFlow &
+          dist/VoicePak.app/Contents/MacOS/VoicePak &
           pid=$!
           sleep 12
-          log="$HOME/Library/Application Support/CrashFlow/crash_flow.log"
+          log="$HOME/Library/Application Support/VoicePak/crash_flow.log"
           cat "$log" || true
           kill -0 $pid   # still running
           kill $pid
@@ -128,11 +128,11 @@ jobs:
         working-directory: android
         run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
       - name: Name APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk CrashFlow-android.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk VoicePak-android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: CrashFlow-android.apk
+          path: VoicePak-android.apk
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -144,19 +144,19 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            windows/CrashFlow-Setup.exe
-            windows/CrashFlow.exe
-            macos/dist/CrashFlow-mac.zip
-            macos-intel/dist/CrashFlow-mac-intel.zip
-            android/CrashFlow-android.apk
+            windows/VoicePak-Setup.exe
+            windows/VoicePak.exe
+            macos/dist/VoicePak-mac.zip
+            macos-intel/dist/VoicePak-mac-intel.zip
+            android/VoicePak-android.apk
           body: |
             ## Download
 
-            - **CrashFlow-Setup.exe** — Windows မှာ ထည့်သွင်းရန် (အကြံပြု) / Windows installer (recommended)
-            - **CrashFlow.exe** — Windows မှာ Install မလုပ်ဘဲ တိုက်ရိုက်ဖွင့်ရန် / Windows portable
-            - **CrashFlow-mac.zip** — Mac (M1, M2, M3, M4 ...) အတွက် / macOS, Apple Silicon
-            - **CrashFlow-mac-intel.zip** — Intel Mac အတွက် / macOS, Intel
-            - **CrashFlow-android.apk** — Android voice keyboard (sideload) / Play Store မလို
+            - **VoicePak-Setup.exe** — Windows မှာ ထည့်သွင်းရန် (အကြံပြု) / Windows installer (recommended)
+            - **VoicePak.exe** — Windows မှာ Install မလုပ်ဘဲ တိုက်ရိုက်ဖွင့်ရန် / Windows portable
+            - **VoicePak-mac.zip** — Mac (M1, M2, M3, M4 ...) အတွက် / macOS, Apple Silicon
+            - **VoicePak-mac-intel.zip** — Intel Mac အတွက် / macOS, Intel
+            - **VoicePak-android.apk** — Android voice keyboard (sideload) / Play Store မလို
 
             ## ပထမဆုံးဖွင့်တဲ့အခါ သတိပေးစာ ပေါ်ရင် / A warning on first launch
 
@@ -167,6 +167,6 @@ jobs:
             - **Windows** — အပြာရောင် box ပေါ်ရင် **More info → Run anyway** / Blue box: **More info → Run anyway**
             - **Mac** — "Apple could not verify…" ပေါ်ရင် **Move to Trash** မနှိပ်ဘဲ **Done** → **System Settings → Privacy & Security → Open Anyway** → password ထည့်ပြီး **Open** / Click **Done** (not Move to Trash), then **System Settings → Privacy & Security → Open Anyway**, then **Open**
 
-            Mac ဖွင့်နည်း အသေးစိတ် / Mac steps: https://crashflow.thecrasho.com/#mac
+            Mac ဖွင့်နည်း အသေးစိတ် / Mac steps: https://voicepak.thecrasho.com/#mac
 
-            Setup လမ်းညွှန်: https://github.com/ThecrashO/crash-flow#readme
+            Setup လမ်းညွှန်: https://github.com/ThecrashO/voicepak#readme

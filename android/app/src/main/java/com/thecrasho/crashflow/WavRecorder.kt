@@ -9,7 +9,7 @@ import java.nio.ByteOrder
 import kotlin.concurrent.thread
 
 /**
- * 16 kHz mono PCM recorder that returns a WAV byte array (Crash Flow desktop parity).
+ * 16 kHz mono PCM recorder that returns a WAV byte array (VoicePak desktop parity).
  */
 class WavRecorder {
     @Volatile

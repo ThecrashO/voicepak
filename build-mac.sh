@@ -25,8 +25,8 @@ PY
 # Some Python distributions load a TLS rejection list alongside ssl.py.
 # Keep that policy available when PyInstaller freezes the standard library.
 tls_policy="$("$python" -c 'from pathlib import Path; import ssl; print(Path(ssl.__file__).with_name("codex-rejected-cas.pem"))')"
-set -- --noconfirm --windowed --name CrashFlow --icon "$build_dir/icon.png" \
-    --osx-bundle-identifier com.thecrasho.myanmarflow \
+set -- --noconfirm --windowed --name VoicePak --icon "$build_dir/icon.png" \
+    --osx-bundle-identifier com.thecrasho.voicepak \
     --hidden-import pystray._darwin --exclude-module platform_win \
     --distpath "$dist_dir" --workpath "$build_dir/work" --specpath "$build_dir"
 if [ -f "$tls_policy" ]; then
@@ -34,15 +34,15 @@ if [ -f "$tls_policy" ]; then
 fi
 "$python" -m PyInstaller "$@" crash_flow.py
 
-app="$dist_dir/CrashFlow.app"
+app="$dist_dir/VoicePak.app"
 plist="$app/Contents/Info.plist"
 set_key() {
     /usr/libexec/PlistBuddy -c "Set :$1 $3" "$plist" 2>/dev/null ||
         /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "$plist"
 }
 set_key CFBundleShortVersionString string "$version"
-set_key CFBundleDisplayName string "'Crash Flow'"
+set_key CFBundleDisplayName string "'VoicePak'"
 set_key LSUIElement bool true
-set_key NSMicrophoneUsageDescription string "'Crash Flow listens while you hold the hotkey and turns your speech into text.'"
+set_key NSMicrophoneUsageDescription string "'VoicePak listens while you hold the hotkey and turns your speech into text.'"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"

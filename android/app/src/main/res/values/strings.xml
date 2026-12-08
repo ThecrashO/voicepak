@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Crash Flow</string>
-    <string name="ime_name">Crash Flow Voice</string>
-    <string name="setup_title">Crash Flow · Android</string>
+    <string name="app_name">VoicePak</string>
+    <string name="ime_name">VoicePak</string>
+    <string name="setup_title">VoicePak · Android</string>
     <string name="setup_sub">စာရိုက် + မြန်မာလို ပြော → စာဝင် (EN လည်းရ)</string>
     <string name="api_key_label">Gemini API key</string>
     <string name="api_key_hint">AIza…</string>

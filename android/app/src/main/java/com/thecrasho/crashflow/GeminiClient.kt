@@ -11,7 +11,7 @@ import java.net.URL
 import java.nio.charset.StandardCharsets
 
 /**
- * Gemini transcription matching Crash Flow desktop:
+ * Gemini transcription matching VoicePak desktop:
  * 1) Interactions API (`gemini-3.5-transcribe`)
  * 2) Fallback `generateContent` with Burmese prompt
  * 3) Optional polish / translate with `gemini-3.8-flash`

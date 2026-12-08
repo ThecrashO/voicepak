@@ -1,6 +1,6 @@
 package com.thecrasho.crashflow
 
-/** English + Myanmar Unicode phone layouts for Crash Flow IME. */
+/** English + Myanmar Unicode phone layouts for VoicePak IME. */
 object KeyboardLayouts {
     enum class Lang { ENGLISH, MYANMAR }
 

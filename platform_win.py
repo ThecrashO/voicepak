@@ -1,4 +1,4 @@
-"""Windows pieces of Crash Flow: the floating pill window, global hotkeys, paste,
+"""Windows pieces of VoicePak: the floating pill window, global hotkeys, paste,
 beeps, start-with-Windows, the single-instance mutex and dialogs.
 platform_mac.py has the same functions for macOS."""
 
@@ -255,8 +255,8 @@ def beep(freq, ms):
 # ---------------------------------------------------------------- start with Windows
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-APP_KEY = "Crash Flow"
-OLD_APP_KEY = "Myanmar Flow"  # the app's name before 1.4
+APP_KEY = "VoicePak"
+OLD_APP_KEYS = ("Crash Flow", "Myanmar Flow")  # previous product names
 
 
 def launch_command():
@@ -290,12 +290,13 @@ def move_autostart():
     """If an older copy (or this one in another folder) starts with Windows, start this one instead."""
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as key:
         was = False
-        try:
-            winreg.QueryValueEx(key, OLD_APP_KEY)
-            winreg.DeleteValue(key, OLD_APP_KEY)
-            was = True
-        except OSError:
-            pass
+        for old_key in OLD_APP_KEYS:
+            try:
+                winreg.QueryValueEx(key, old_key)
+                winreg.DeleteValue(key, old_key)
+                was = True
+            except OSError:
+                pass
         try:
             was = was or winreg.QueryValueEx(key, APP_KEY)[0] != launch_command()
         except OSError:
@@ -307,7 +308,7 @@ def move_autostart():
 # ---------------------------------------------------------------- single instance, files, dialogs
 
 def already_running(data_dir=None):
-    # The old name on purpose: an old Myanmar Flow and a new Crash Flow never run together.
+    # The old name on purpose: an old Myanmar Flow and a new VoicePak never run together.
     ctypes.windll.kernel32.CreateMutexW(None, False, "MyanmarFlowSingleInstance")
     return ctypes.windll.kernel32.GetLastError() == 183  # ERROR_ALREADY_EXISTS
 
