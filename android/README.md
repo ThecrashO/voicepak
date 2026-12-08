@@ -6,8 +6,9 @@ Desktop Crash Flow လိုပဲ: ခလုတ် **ဖိထား → ပြ
 
 ## Desktop မရှိရင် (အကြံပြု)
 
-1. GitHub Actions က APK download:
-   - [Actions → Android APK](https://github.com/ThecrashO/crash-flow/actions/workflows/android.yml) → နောက်ဆုံး run → **CrashFlow-android-debug** artifact
+1. Phone မှာ တိုက်ရိုက် Download:
+   - https://github.com/ThecrashO/crash-flow/releases/latest/download/CrashFlow-android.apk
+   - သို့မဟုတ် https://crashflow.thecrasho.com/ က **Android APK Download**
 2. Phone မှာ **Install unknown apps** ခွင့်ပြု → APK ထည့်
 3. App ဖွင့် → **Gemini API key** ထည့် → သိမ်း
 4. **Keyboard ဖွင့်မယ်** → Crash Flow Voice ON

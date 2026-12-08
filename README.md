@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/ThecrashO/crash-flow/releases/latest"><b>⬇️ Download (Windows · Mac · အခမဲ့)</b></a>
   &nbsp;·&nbsp;
-  <a href="android/README.md"><b>📱 Android keyboard (sideload)</b></a>
+  <a href="https://github.com/ThecrashO/crash-flow/releases/latest/download/CrashFlow-android.apk"><b>📱 Android APK</b></a>
   &nbsp;·&nbsp;
   <a href="docs/GUIDE.md"><b>📘 အသုံးပြုနည်း လမ်းညွှန်</b></a>
 </p>

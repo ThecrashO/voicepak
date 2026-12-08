@@ -112,9 +112,31 @@ jobs:
             dist/${{ matrix.zip }}
             pill-${{ matrix.name }}*.png
 
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk CrashFlow-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: CrashFlow-android.apk
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos]
+    needs: [windows, macos, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -126,6 +148,7 @@ jobs:
             windows/CrashFlow.exe
             macos/dist/CrashFlow-mac.zip
             macos-intel/dist/CrashFlow-mac-intel.zip
+            android/CrashFlow-android.apk
           body: |
             ## Download
 
@@ -133,6 +156,7 @@ jobs:
             - **CrashFlow.exe** — Windows မှာ Install မလုပ်ဘဲ တိုက်ရိုက်ဖွင့်ရန် / Windows portable
             - **CrashFlow-mac.zip** — Mac (M1, M2, M3, M4 ...) အတွက် / macOS, Apple Silicon
             - **CrashFlow-mac-intel.zip** — Intel Mac အတွက် / macOS, Intel
+            - **CrashFlow-android.apk** — Android voice keyboard (sideload) / Play Store မလို
 
             ## ပထမဆုံးဖွင့်တဲ့အခါ သတိပေးစာ ပေါ်ရင် / A warning on first launch
 

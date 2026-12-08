@@ -14,6 +14,9 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,9 +37,23 @@ jobs:
         working-directory: android
         run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Name APK for download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk CrashFlow-android.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: CrashFlow-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: CrashFlow-android.apk
           if-no-files-found: error
+
+      # Publish to the latest GitHub Release so the site can use:
+      # https://github.com/ThecrashO/crash-flow/releases/latest/download/CrashFlow-android.apk
+      - name: Attach APK to latest Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view --json tagName -q .tagName)
+          echo "Uploading CrashFlow-android.apk to $TAG"
+          gh release upload "$TAG" CrashFlow-android.apk --clobber
