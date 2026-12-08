@@ -4,17 +4,24 @@
 
 Desktop Crash Flow လိုပဲ: ခလုတ် **ဖိထား → ပြော → လွှတ်** → စာဝင်။
 
-## စသုံးနည်း
+## Desktop မရှိရင် (အကြံပြု)
 
-1. Android Studio မှာ `android/` ဖိုလ်ဒါကို Open
-2. Phone/emulator မှာ Run ▶ (သို့ `./gradlew :app:assembleDebug`)
+1. GitHub Actions က APK download:
+   - [Actions → Android APK](https://github.com/ThecrashO/crash-flow/actions/workflows/android.yml) → နောက်ဆုံး run → **CrashFlow-android-debug** artifact
+2. Phone မှာ **Install unknown apps** ခွင့်ပြု → APK ထည့်
 3. App ဖွင့် → **Gemini API key** ထည့် → သိမ်း
-4. **Keyboard ဖွင့်မယ်** → Crash Flow Voice ကို ON
+4. **Keyboard ဖွင့်မယ်** → Crash Flow Voice ON
 5. **Keyboard ရွေးမယ်** → Crash Flow Voice
 6. **Mic ခွင့်ပြုမယ်**
 7. မည်သည့် app မဆို စာရိုက်ကွက် နှိပ် →
    - **မြန်မာ** ခလုတ် ဖိထားပြီး ပြော → မြန်မာစာ
    - **EN** ခလုတ် ဖိထားပြီး မြန်မာပြော → English
+
+## Desktop / Android Studio ရှိရင်
+
+1. Android Studio မှာ `android/` ဖိုလ်ဒါကို Open
+2. Phone/emulator မှာ Run ▶ (သို့ `./gradlew :app:assembleDebug`)
+3. အပေါ်က အဆင့် 3–7 လုပ်ပါ
 
 ## API
 
@@ -24,7 +31,7 @@ Desktop Crash Flow လိုပဲ: ခလုတ် **ဖိထား → ပြ
 
 Key ကို device SharedPreferences ထဲသာ သိမ်းသည်။ Transcript server မှာ မသိမ်းပါ (Gemini သို့သာ ပို့)။
 
-## APK sideload
+## APK sideload (local build)
 
 ```bash
 cd android
@@ -32,7 +39,7 @@ cd android
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Phone မှာ **Install unknown apps** ခွင့်ပြုပြီး APK ထည့်ပါ။
+Phone မှာ **Install unknown apps** ခွင့်ပြုပြီး APK ထည့်ပါ။ Desktop မရှိရင် အပေါ်က GitHub Actions artifact သုံးပါ။
 
 ## သိထားရန်
 
