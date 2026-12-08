@@ -3,7 +3,7 @@
     <string name="app_name">Crash Flow</string>
     <string name="ime_name">Crash Flow Voice</string>
     <string name="setup_title">Crash Flow · Android</string>
-    <string name="setup_sub">မြန်မာလို ပြော → ဘယ် app မဆို စာဝင်</string>
+    <string name="setup_sub">စာရိုက် + မြန်မာလို ပြော → စာဝင် (EN လည်းရ)</string>
     <string name="api_key_label">Gemini API key</string>
     <string name="api_key_hint">AIza…</string>
     <string name="polish_label">AI စာပြင် (quota သုံး)</string>
@@ -12,14 +12,17 @@
     <string name="pick_ime">Keyboard ရွေးမယ်</string>
     <string name="mic_permission">Mic ခွင့်ပြုမယ်</string>
     <string name="saved">သိမ်းပြီးပါပြီ</string>
-    <string name="need_key">API key ထည့်ပါ</string>
+    <string name="need_key">Settings မှာ API key ထည့်ပါ</string>
     <string name="hold_my">မြန်မာ · ဖိထားပြီး ပြော</string>
     <string name="hold_en">EN · မြန်မာပြော → English</string>
+    <string name="hold_my_short">မြန်မာ · ဖိပြော</string>
+    <string name="hold_en_short">EN · ဖိပြော</string>
     <string name="listening">နားထောင်နေသည်…</string>
     <string name="working">စာထုတ်နေသည်…</string>
-    <string name="ready">အဆင်သင့်</string>
-    <string name="no_speech">စကားမကြားရပါ</string>
-    <string name="need_mic">Mic permission လိုပါတယ်</string>
+    <string name="ready">စာရိုက် သို့မဟုတ် ဖိပြော</string>
+    <string name="no_speech">စကားမကြားရပါ — ပြန်စမ်းပါ</string>
+    <string name="need_mic">Mic permission လိုပါတယ် — Settings ဖွင့်ပါ</string>
+    <string name="api_error">API အမှား — key / internet စစ်ပါ</string>
     <string name="howto_title">စသုံးနည်း</string>
-    <string name="howto_body">1. Gemini API key ထည့် → သိမ်း\n2. Keyboard ဖွင့် + ရွေး\n3. Mic ခွင့်ပြု\n4. မည်သည့် app မဆို စာရိုက်ကွက် နှိပ် → Crash Flow keyboard မှာ MY သို့ EN ခလုတ်ကို ဖိထားပြီး ပြော → လွှတ်\n\nPlay Store မလို — APK sideload နဲ့ သုံးပါ။</string>
+    <string name="howto_body">1. Gemini API key ထည့် → သိမ်း\n2. Keyboard ဖွင့် + ရွေး\n3. Mic ခွင့်ပြု\n4. စာရိုက်ကွက်မှာ စာရိုက်ပါ (Enter = နောက်ကြောင်း)\n5. မြန်မာစာလိုရင် MY ဖိပြော · English လိုရင် EN ဖိပြော\n\nPlay Store မလို — APK sideload။</string>
 </resources>

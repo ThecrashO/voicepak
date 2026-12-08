@@ -15,8 +15,10 @@ Desktop Crash Flow လိုပဲ: ခလုတ် **ဖိထား → ပြ
 5. **Keyboard ရွေးမယ်** → Crash Flow Voice
 6. **Mic ခွင့်ပြုမယ်**
 7. မည်သည့် app မဆို စာရိုက်ကွက် နှိပ် →
+   - **QWERTY** နဲ့ စာရိုက် · **⏎ Enter** = နောက်ကြောင်း
    - **မြန်မာ** ခလုတ် ဖိထားပြီး ပြော → မြန်မာစာ
    - **EN** ခလုတ် ဖိထားပြီး မြန်မာပြော → English
+   - **⚙** = Settings (API key)
 
 ## Desktop / Android Studio ရှိရင်
 
