@@ -1,0 +1,52 @@
+name: VoicePak
+options:
+  bundleIdPrefix: com.thecrasho
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  VoicePak:
+    type: application
+    platform: iOS
+    sources:
+      - path: VoicePak/VoicePakApp
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thecrasho.voicepak
+        INFOPLIST_FILE: VoicePak/VoicePakApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VoicePak/VoicePakApp/VoicePak.entitlements
+        PRODUCT_NAME: VoicePak
+        GENERATE_INFOPLIST_FILE: false
+    dependencies:
+      - target: VoicePakKeyboard
+    scheme:
+      testTargets: []
+  VoicePakKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: VoicePak/VoicePakKeyboard
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thecrasho.voicepak.keyboard
+        INFOPLIST_FILE: VoicePak/VoicePakKeyboard/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VoicePak/VoicePakKeyboard/VoicePakKeyboard.entitlements
+        PRODUCT_NAME: VoicePakKeyboard
+        GENERATE_INFOPLIST_FILE: false
+        SKIP_INSTALL: true
+schemes:
+  VoicePak:
+    build:
+      targets:
+        VoicePak: all
+        VoicePakKeyboard: all
+    run:
+      config: Debug

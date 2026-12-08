@@ -1,0 +1,45 @@
+name: iOS
+
+on:
+  push:
+    branches:
+      - main
+      - cursor/android-ime-5bb8
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (unsigned simulator)
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project VoicePak.xcodeproj \
+            -scheme VoicePak \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Archive note
+        run: |
+          echo "Device IPA needs an Apple Developer team + signing secrets."
+          echo "On a Mac: open ios/VoicePak.xcodeproj after xcodegen, set Team, Run on iPhone / Archive → TestFlight."

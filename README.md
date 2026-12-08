@@ -12,6 +12,8 @@
   &nbsp;·&nbsp;
   <a href="https://github.com/ThecrashO/voicepak/releases/latest/download/VoicePak-android.apk"><b>📱 Android APK</b></a>
   &nbsp;·&nbsp;
+  <a href="ios/README.md"><b>📱 iPhone (Xcode / TestFlight)</b></a>
+  &nbsp;·&nbsp;
   <a href="docs/GUIDE.md"><b>📘 အသုံးပြုနည်း လမ်းညွှန်</b></a>
 </p>
 
