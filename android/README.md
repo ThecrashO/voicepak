@@ -8,7 +8,7 @@ Desktop VoicePak လိုပဲ: ခလုတ် **ဖိထား → ပြ�
 
 1. Phone မှာ တိုက်ရိုက် Download:
    - https://github.com/ThecrashO/voicepak/releases/latest/download/VoicePak-android.apk
-   - သို့မဟုတ် https://voicepak.thecrasho.com/ က **Android APK Download**
+   - သို့မဟုတ် https://crashflow.thecrasho.com/ က **Android APK Download**
 2. Phone မှာ **Install unknown apps** ခွင့်ပြု → APK ထည့်
 3. App ဖွင့် → **Gemini API key** ထည့် → သိမ်း
 4. **Keyboard ဖွင့်မယ်** → VoicePak ON
