@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cf_bg">#0B1220</color>
+    <color name="cf_surface">#152238</color>
+    <color name="cf_surface_hi">#1E3150</color>
+    <color name="cf_accent">#2F7CF6</color>
+    <color name="cf_accent_press">#1E5FCF</color>
+    <color name="cf_en">#1FA97A</color>
+    <color name="cf_en_press">#178A64</color>
+    <color name="cf_text">#F4F7FB</color>
+    <color name="cf_muted">#9BB0C9</color>
+    <color name="cf_danger">#E35D6A</color>
+    <color name="cf_listen">#E8A317</color>
+</resources>

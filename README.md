@@ -10,6 +10,8 @@
 <p align="center">
   <a href="https://github.com/ThecrashO/crash-flow/releases/latest"><b>⬇️ Download (Windows · Mac · အခမဲ့)</b></a>
   &nbsp;·&nbsp;
+  <a href="android/README.md"><b>📱 Android keyboard (sideload)</b></a>
+  &nbsp;·&nbsp;
   <a href="docs/GUIDE.md"><b>📘 အသုံးပြုနည်း လမ်းညွှန်</b></a>
 </p>
 
@@ -86,6 +88,8 @@ py -m venv .venv
 ```
 
 Platform code lives in `platform_win.py` and `platform_mac.py`. `build.bat` builds `dist\CrashFlow.exe` with PyInstaller, and `installer.iss` builds the installer with [Inno Setup](https://jrsoftware.org/isinfo.php). Pushing a `v*` tag builds the Windows installer and the two Mac zips (Apple Silicon and Intel) on GitHub Actions and publishes a release.
+
+**Android:** hold-to-talk IME under [`android/`](android/README.md) (Gemini API key, Myanmar → text / English, Play Store not required — sideload the APK).
 
 For a local macOS build, install the requirements and PyInstaller, then run
 `PYTHON=.venv/bin/python ./build-mac.sh` with that interpreter path updated as needed.
