@@ -38,7 +38,7 @@ npm run deploy
 
 ## Point the app at it
 
-The app already points at `https://crashflow.thecrasho.com` (set in `wrangler.toml` as a custom domain). If you move it, set `CODE_SERVER` in `crash_flow.py` to the new address, then build and release. For a quick
+The app already points at `https://voicepak.thecrasho.com` (set in `wrangler.toml` as a custom domain). If you move it, set `CODE_SERVER` in `crash_flow.py` to the new address, then build and release. For a quick
 test without a release, set the `MF_SERVER` environment variable before starting the app.
 
 Once a server is set, a user can paste a code in the setup wizard (in the same box as the key)
@@ -47,7 +47,7 @@ them once when fewer than 10 minutes remain.
 
 ## The public page and the shop
 
-`https://crashflow.thecrasho.com/` is the product page: what the app does, key vs Code
+`https://voicepak.thecrasho.com/` is the product page: what the app does, key vs Code
 (with the VPN note), prices, how to start, FAQ, and contact. Edit it in `src/landing.html` and
 run `npm run deploy`. `/health` answers with plain text for uptime checks.
 
@@ -198,6 +198,6 @@ for example `http://127.0.0.1:8787`. They make small test codes (named `server_t
 - Gemini isn't offered in Myanmar. Cloudflare normally runs a Worker at the location nearest the
   user, which for a Myanmar user can mean Google sees a Myanmar address and refuses. `wrangler.toml`
   pins the Worker to Google Cloud's Singapore region (`targeted` placement) so calls always leave
-  from Singapore. To check from any network, open `https://crashflow.thecrasho.com/mf/where`:
+  from Singapore. To check from any network, open `https://voicepak.thecrasho.com/mf/where`:
   `runs_in` should be `SIN` and `google_accepts` must be `true`. (Confirmed on 2026-11-21 from
   Myanmar with no VPN.)

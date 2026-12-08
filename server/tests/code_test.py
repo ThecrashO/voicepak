@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://crashflow.thecrasho.com").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://voicepak.thecrasho.com").rstrip("/")
 WAV = sys.argv[2] if len(sys.argv) > 2 else str(HERE / "speech.wav")
 CODE = os.environ.get("MF_TEST_CODE", "").strip()
 if not CODE:

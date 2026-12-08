@@ -69,7 +69,7 @@ LOG_PATH = DATA_DIR / "crash_flow.log"
 GOOGLE_API = "https://generativelanguage.googleapis.com"
 LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
 # The Worker accepts VoicePak Codes and relays personal Gemini keys on a separate path.
-CODE_SERVER = os.environ.get("MF_SERVER", "https://crashflow.thecrasho.com")
+CODE_SERVER = os.environ.get("MF_SERVER", "https://voicepak.thecrasho.com")
 SAMPLE_RATE = 16000
 UPDATE_API = "https://api.github.com/repos/ThecrashO/voicepak/releases/latest"
 MAX_RECORD_SECONDS = 300

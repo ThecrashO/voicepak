@@ -167,6 +167,6 @@ jobs:
             - **Windows** — အပြာရောင် box ပေါ်ရင် **More info → Run anyway** / Blue box: **More info → Run anyway**
             - **Mac** — "Apple could not verify…" ပေါ်ရင် **Move to Trash** မနှိပ်ဘဲ **Done** → **System Settings → Privacy & Security → Open Anyway** → password ထည့်ပြီး **Open** / Click **Done** (not Move to Trash), then **System Settings → Privacy & Security → Open Anyway**, then **Open**
 
-            Mac ဖွင့်နည်း အသေးစိတ် / Mac steps: https://crashflow.thecrasho.com/#mac
+            Mac ဖွင့်နည်း အသေးစိတ် / Mac steps: https://voicepak.thecrasho.com/#mac
 
             Setup လမ်းညွှန်: https://github.com/ThecrashO/voicepak#readme
