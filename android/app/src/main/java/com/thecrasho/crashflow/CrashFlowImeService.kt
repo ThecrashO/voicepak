@@ -34,10 +34,16 @@ class CrashFlowImeService : InputMethodService() {
     private var job: Job? = null
     private var shiftOn = false
     private var symbolsMode = false
+    private var lang: KeyboardLayouts.Lang = KeyboardLayouts.Lang.MYANMAR
 
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
+        lang = if (prefs.keyboardLang == "en") {
+            KeyboardLayouts.Lang.ENGLISH
+        } else {
+            KeyboardLayouts.Lang.MYANMAR
+        }
     }
 
     override fun onCreateInputView(): View {
@@ -68,25 +74,39 @@ class CrashFlowImeService : InputMethodService() {
         val gap = dp(4)
 
         if (symbolsMode) {
-            addRow(container, listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), gap)
-            addRow(container, listOf("-", "/", ":", ";", "(", ")", "$", "&", "@", "\""), gap)
-            addRow(container, listOf(".", ",", "?", "!", "'", "#", "%", "+", "=", "_"), gap)
-            addActionRow(container, gap, lettersLabel = "ABC")
-        } else {
-            val row1 = "qwertyuiop".map { letter(it) }
-            val row2 = "asdfghjkl".map { letter(it) }
-            val row3 = "zxcvbnm".map { letter(it) }
-            addRow(container, row1, gap)
-            addRow(container, row2, gap, sidePad = true)
-            addLetterBottomRow(container, row3, gap)
-            addActionRow(container, gap, lettersLabel = "?123")
+            val rows = if (lang == KeyboardLayouts.Lang.MYANMAR) {
+                KeyboardLayouts.myanmarSymbols
+            } else {
+                KeyboardLayouts.englishSymbols
+            }
+            rows.forEach { addRow(container, it, gap) }
+            addActionRow(container, gap, symbolsLabel = lettersReturnLabel())
+            return
         }
+
+        when (lang) {
+            KeyboardLayouts.Lang.ENGLISH -> {
+                val rows = KeyboardLayouts.englishPrimary
+                addRow(container, rows[0].map { KeyboardLayouts.englishLetter(it, shiftOn) }, gap)
+                addRow(container, rows[1].map { KeyboardLayouts.englishLetter(it, shiftOn) }, gap, sidePad = true)
+                addLetterBottomRow(
+                    container,
+                    rows[2].map { KeyboardLayouts.englishLetter(it, shiftOn) },
+                    gap,
+                )
+            }
+            KeyboardLayouts.Lang.MYANMAR -> {
+                val rows = if (shiftOn) KeyboardLayouts.myanmarShift else KeyboardLayouts.myanmarPrimary
+                addRow(container, rows[0], gap)
+                addRow(container, rows[1], gap)
+                addLetterBottomRow(container, rows[2], gap)
+            }
+        }
+        addActionRow(container, gap, symbolsLabel = "?123")
     }
 
-    private fun letter(c: Char): String {
-        val s = c.toString()
-        return if (shiftOn) s.uppercase() else s
-    }
+    private fun lettersReturnLabel(): String =
+        if (lang == KeyboardLayouts.Lang.MYANMAR) "ကခဂ" else "ABC"
 
     private fun addRow(
         parent: LinearLayout,
@@ -145,7 +165,7 @@ class CrashFlowImeService : InputMethodService() {
         parent.addView(row)
     }
 
-    private fun addActionRow(parent: LinearLayout, gap: Int, lettersLabel: String) {
+    private fun addActionRow(parent: LinearLayout, gap: Int, symbolsLabel: String) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
@@ -153,35 +173,63 @@ class CrashFlowImeService : InputMethodService() {
                 dp(48),
             ).also { it.topMargin = gap }
         }
+
+        // Language switch: EN ↔ မြန်မာ
+        val langLabel = if (lang == KeyboardLayouts.Lang.MYANMAR) "EN" else "မြန်မာ"
         row.addView(
-            makeKey(lettersLabel, weight = 1.4f, action = true) {
+            makeKey(langLabel, weight = 1.6f, action = true) {
+                lang = if (lang == KeyboardLayouts.Lang.MYANMAR) {
+                    KeyboardLayouts.Lang.ENGLISH
+                } else {
+                    KeyboardLayouts.Lang.MYANMAR
+                }
+                prefs.keyboardLang = if (lang == KeyboardLayouts.Lang.ENGLISH) "en" else "my"
+                symbolsMode = false
+                shiftOn = false
+                rebuildKeys()
+                setStatus(
+                    if (lang == KeyboardLayouts.Lang.MYANMAR) {
+                        getString(R.string.kb_my)
+                    } else {
+                        getString(R.string.kb_en)
+                    },
+                )
+            },
+        )
+
+        row.addView(
+            makeKey(symbolsLabel, weight = 1.3f, action = true) {
                 symbolsMode = !symbolsMode
                 shiftOn = false
                 rebuildKeys()
-            },
+            }.also { (it.layoutParams as LinearLayout.LayoutParams).marginStart = gap },
         )
+
+        val comma = if (lang == KeyboardLayouts.Lang.MYANMAR) "၊" else ","
+        val period = if (lang == KeyboardLayouts.Lang.MYANMAR) "။" else "."
+
         row.addView(
-            makeKey(",", weight = 1f) { commitChars(",") }.also {
+            makeKey(comma, weight = 1f) { commitChars(comma) }.also {
                 (it.layoutParams as LinearLayout.LayoutParams).marginStart = gap
             },
         )
         row.addView(
-            makeKey("Space", weight = 4f) { commitChars(" ") }.also {
+            makeKey("Space", weight = 3.2f) { commitChars(" ") }.also {
                 (it.layoutParams as LinearLayout.LayoutParams).marginStart = gap
             },
         )
         row.addView(
-            makeKey(".", weight = 1f) { commitChars(".") }.also {
+            makeKey(period, weight = 1f) { commitChars(period) }.also {
                 (it.layoutParams as LinearLayout.LayoutParams).marginStart = gap
             },
         )
         row.addView(
-            makeKey("⏎", weight = 1.4f, action = true) { sendEnter() }.also {
+            makeKey("⏎", weight = 1.3f, action = true) { sendEnter() }.also {
                 (it.layoutParams as LinearLayout.LayoutParams).marginStart = gap
             },
         )
         row.addView(
-            makeKey("⚙", weight = 1.2f, action = true) { openSettings() }.also {
+            makeKey("⚙", weight = 1.1f, action = true) { openSettings() }.also {
                 (it.layoutParams as LinearLayout.LayoutParams).marginStart = gap
             },
         )
@@ -194,11 +242,17 @@ class CrashFlowImeService : InputMethodService() {
         action: Boolean = false,
         onClick: () -> Unit,
     ): TextView {
+        val sizeSp = when {
+            label == "မြန်မာ" -> 12f
+            label.length > 2 -> 13f
+            label.length > 1 -> 15f
+            else -> 17f
+        }
         return TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(this@CrashFlowImeService, R.color.cf_text))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (label.length > 2) 13f else 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
             setBackgroundResource(if (action) R.drawable.bg_key_action else R.drawable.bg_key)
             isClickable = true
             isFocusable = true
@@ -209,7 +263,10 @@ class CrashFlowImeService : InputMethodService() {
 
     private fun commitChars(text: String) {
         currentInputConnection?.commitText(text, 1)
-        if (shiftOn && !symbolsMode && text.length == 1 && text[0].isLetter()) {
+        // One-shot shift for English letters only.
+        if (shiftOn && !symbolsMode && lang == KeyboardLayouts.Lang.ENGLISH &&
+            text.length == 1 && text[0].isLetter()
+        ) {
             shiftOn = false
             rebuildKeys()
         }
@@ -222,7 +279,6 @@ class CrashFlowImeService : InputMethodService() {
             ic.commitText("", 1)
             return
         }
-        // Prefer key event so Myanmar combining marks delete more naturally.
         ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
         ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
     }

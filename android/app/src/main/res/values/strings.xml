@@ -20,9 +20,12 @@
     <string name="listening">နားထောင်နေသည်…</string>
     <string name="working">စာထုတ်နေသည်…</string>
     <string name="ready">စာရိုက် သို့မဟုတ် ဖိပြော</string>
+    <string name="kb_my">မြန်မာ keyboard</string>
+    <string name="kb_en">English keyboard</string>
     <string name="no_speech">စကားမကြားရပါ — ပြန်စမ်းပါ</string>
     <string name="need_mic">Mic permission လိုပါတယ် — Settings ဖွင့်ပါ</string>
     <string name="api_error">API အမှား — key / internet စစ်ပါ</string>
     <string name="howto_title">စသုံးနည်း</string>
-    <string name="howto_body">1. Gemini API key ထည့် → သိမ်း\n2. Keyboard ဖွင့် + ရွေး\n3. Mic ခွင့်ပြု\n4. စာရိုက်ကွက်မှာ စာရိုက်ပါ (Enter = နောက်ကြောင်း)\n5. မြန်မာစာလိုရင် MY ဖိပြော · English လိုရင် EN ဖိပြော\n\nPlay Store မလို — APK sideload။</string>
+    <string name="howto_body">1. Gemini API key ထည့် → သိမ်း\n2. Keyboard ဖွင့် + ရွေး\n3. Mic ခွင့်ပြု\n4. အောက်က ခလုတ် EN ↔ မြန်မာ နဲ့ စာရိုက် keyboard ပြောင်း\n5. Enter = နောက်ကြောင်း · ⇧ = အပိုစာလုံး\n6. MY ဖိပြော = မြန်မာစာ · EN ဖိပြော = English\n\nPlay Store မလို — APK sideload။</string>
 </resources>
+
