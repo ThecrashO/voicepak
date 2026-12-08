@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VoicePak</string>
+    <string name="ime_name">VoicePak</string>
+    <string name="setup_title">VoicePak · Android</string>
+    <string name="setup_sub">စာရိုက် + မြန်မာလို ပြော → စာဝင် (EN လည်းရ)</string>
+    <string name="api_key_label">Gemini API key</string>
+    <string name="api_key_hint">AIza…</string>
+    <string name="polish_label">AI စာပြင် (quota သုံး)</string>
+    <string name="save">သိမ်းမယ်</string>
+    <string name="enable_ime">Keyboard ဖွင့်မယ်</string>
+    <string name="pick_ime">Keyboard ရွေးမယ်</string>
+    <string name="mic_permission">Mic ခွင့်ပြုမယ်</string>
+    <string name="saved">သိမ်းပြီးပါပြီ</string>
+    <string name="need_key">Settings မှာ API key ထည့်ပါ</string>
+    <string name="hold_my">မြန်မာ · ဖိထားပြီး ပြော</string>
+    <string name="hold_en">EN · မြန်မာပြော → English</string>
+    <string name="hold_my_short">မြန်မာ · ဖိပြော</string>
+    <string name="hold_en_short">EN · ဖိပြော</string>
+    <string name="listening">နားထောင်နေသည်…</string>
+    <string name="working">စာထုတ်နေသည်…</string>
+    <string name="ready">စာရိုက် သို့မဟုတ် ဖိပြော</string>
+    <string name="kb_my">မြန်မာ keyboard</string>
+    <string name="kb_en">English keyboard</string>
+    <string name="no_speech">စကားမကြားရပါ — ပြန်စမ်းပါ</string>
+    <string name="need_mic">Mic permission လိုပါတယ် — Settings ဖွင့်ပါ</string>
+    <string name="api_error">API အမှား — key / internet စစ်ပါ</string>
+    <string name="howto_title">စသုံးနည်း</string>
+    <string name="howto_body">1. Gemini API key ထည့် → သိမ်း\n2. Keyboard ဖွင့် + ရွေး\n3. Mic ခွင့်ပြု\n4. အောက်က ခလုတ် EN ↔ မြန်မာ နဲ့ စာရိုက် keyboard ပြောင်း\n5. Enter = နောက်ကြောင်း · ⇧ = အပိုစာလုံး\n6. MY ဖိပြော = မြန်မာစာ · EN ဖိပြော = English\n\nPlay Store မလို — APK sideload။</string>
+</resources>
+

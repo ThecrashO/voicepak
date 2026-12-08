@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VoicePak" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cf_accent</item>
+        <item name="colorPrimaryVariant">@color/cf_accent_press</item>
+        <item name="colorOnPrimary">@color/cf_text</item>
+        <item name="colorSecondary">@color/cf_en</item>
+        <item name="android:statusBarColor">@color/cf_bg</item>
+        <item name="android:navigationBarColor">@color/cf_bg</item>
+        <item name="android:windowBackground">@color/cf_bg</item>
+        <item name="android:textColorPrimary">@color/cf_text</item>
+        <item name="android:textColorSecondary">@color/cf_muted</item>
+    </style>
+</resources>

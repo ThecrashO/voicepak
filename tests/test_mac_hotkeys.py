@@ -1,4 +1,4 @@
-"""Check Crash Flow hotkeys through the macOS Quartz event tap."""
+"""Check VoicePak hotkeys through the macOS Quartz event tap."""
 import platform
 import queue
 import sys
@@ -137,7 +137,7 @@ class MacHotkeyTest(unittest.TestCase):
         modes = (("dictate", "right option", 0x3D, Quartz.kCGEventFlagMaskAlternate),
                  ("translate", "right command", 0x36, Quartz.kCGEventFlagMaskCommand))
         listener.bind([(mode, key) for mode, key, _, _ in modes])
-        self.assertIsNotNone(listener.listener, "Crash Flow did not start its keyboard listener")
+        self.assertIsNotNone(listener.listener, "VoicePak did not start its keyboard listener")
         listener.listener.wait()
         for mode, key, keycode, mask in modes:
             with self.subTest(key=key):

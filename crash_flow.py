@@ -1,4 +1,4 @@
-"""Crash Flow - hold a hotkey, speak Burmese, release, and the text is pasted
+"""VoicePak - hold a hotkey, speak Burmese, release, and the text is pasted
 into whatever app has focus. Runs in the system tray (menu bar on macOS); uses
 Google Gemini for transcription. Platform-specific parts live in platform_win.py
 and platform_mac.py."""
@@ -40,21 +40,25 @@ if IS_MAC:
 else:
     import platform_win as plat
 
-APP_NAME = "Crash Flow"
-APP_VERSION = "1.4.10"
-REPO_URL = "https://github.com/ThecrashO/crash-flow"
+APP_NAME = "VoicePak"
+APP_VERSION = "1.5.0"
+REPO_URL = "https://github.com/ThecrashO/voicepak"
 
 
 def _data_dir():
-    """The settings folder. The app was called Myanmar Flow until 1.4: its folder is moved over."""
+    """The settings folder. Migrates Myanmar Flow → CrashFlow → VoicePak when present."""
     base = Path.home() / "Library" / "Application Support" if IS_MAC else Path(os.environ.get("APPDATA", Path.home()))
-    new, old = base / "CrashFlow", base / "MyanmarFlow"
-    if not new.exists() and old.exists():
+    target = base / "VoicePak"
+    for legacy in (base / "CrashFlow", base / "MyanmarFlow"):
+        if target.exists():
+            break
+        if not legacy.exists():
+            continue
         try:
-            old.rename(new)
+            legacy.rename(target)
         except OSError:  # e.g. the old version is still running and holds its log open
-            return old
-    return new
+            return legacy
+    return target
 
 
 DATA_DIR = _data_dir()
@@ -64,10 +68,10 @@ STATS_PATH = DATA_DIR / "stats.json"
 LOG_PATH = DATA_DIR / "crash_flow.log"
 GOOGLE_API = "https://generativelanguage.googleapis.com"
 LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
-# The Worker accepts Crash Flow Codes and relays personal Gemini keys on a separate path.
-CODE_SERVER = os.environ.get("MF_SERVER", "https://crashflow.thecrasho.com")
+# The Worker accepts VoicePak Codes and relays personal Gemini keys on a separate path.
+CODE_SERVER = os.environ.get("MF_SERVER", "https://voicepak.thecrasho.com")
 SAMPLE_RATE = 16000
-UPDATE_API = "https://api.github.com/repos/ThecrashO/crash-flow/releases/latest"
+UPDATE_API = "https://api.github.com/repos/ThecrashO/voicepak/releases/latest"
 MAX_RECORD_SECONDS = 300
 PASTE_KEYS = "⌘V" if IS_MAC else "Ctrl+V"
 UI_FONT = "Helvetica Neue" if IS_MAC else "Segoe UI"
@@ -711,7 +715,7 @@ def friendly_error(err):
     if "mf_code_invalid" in msg:
         return "Code မှားနေပါတယ် - Settings မှာစစ်ပါ"
     if "mf_not_found" in msg:
-        return "Crash Flow server မှာ ဒီ API လမ်းကြောင်း မရသေးပါ"
+        return "VoicePak server မှာ ဒီ API လမ်းကြောင်း မရသေးပါ"
     if "mf_" in msg:  # model not allowed, bad audio and so on
         return "ဒီ setting ကို Code နဲ့ သုံးလို့မရပါ - Log ကိုကြည့်ပါ"
     if "location is not supported" in msg:
@@ -791,7 +795,7 @@ HAS_RAQM = features.check("raqm")  # complex-script shaping, needed to draw Burm
 CAN_SHAPE = HAS_RAQM or hasattr(plat, "render_text")
 SUPERSAMPLE = 3
 BARS = 21
-# Crash Flow look: a navy glass pill with a cyan-to-violet edge and glow.
+# VoicePak look: a navy glass pill with a cyan-to-violet edge and glow.
 PILL_BG = (13, 15, 30)
 PILL_BORDER = (52, 56, 92)
 CYAN = (34, 211, 238)
@@ -1119,7 +1123,7 @@ class SettingsWindow:
             self.balance = ttk.Label(buy_row, text="", foreground="#6b7280")
             self.balance.pack(side="left")
             ttk.Button(buy_row, text="💳 မိနစ် ဝယ်မယ်", command=app.open_buy).pack(side="right")
-            rows += [("Crash Flow Code (key အစား)", ttk.Entry(frm, textvariable=self.vars["pro_code"], width=44)),
+            rows += [("VoicePak Code (key အစား)", ttk.Entry(frm, textvariable=self.vars["pro_code"], width=44)),
                      ("", buy_row)]
         rows += [
             ("Hotkey (ဖိထားပြီးပြောရန်)", self.hotkey_row(frm, "hotkey")),
@@ -1272,7 +1276,7 @@ SNIPPET_EXAMPLE = ("# ဥပမာ (ရှေ့က # ကိုဖျက်ရ�
                    "# ငါ့ဖုန်း => 09 123 456 789\n"
                    "# ဘဏ်အကောင့် => KBZ 1234 5678 9012\\nAung Aung\n")
 FIX_EXAMPLE = ("# ဥပမာ - AI က အမြဲ မှားရေးတဲ့ စာလုံး => မှန်တဲ့ စာလုံး\n"
-               "# မြန်မာဖလိုး => Crash Flow\n")
+               "# မြန်မာဖလိုး => VoicePak\n")
 
 
 class WordsWindow:
@@ -1477,15 +1481,15 @@ class SetupWizard:
 
     def step_key(self):
         self.clear(1)
-        self.title("Crash Flow မှ ကြိုဆိုပါတယ် 👋")
+        self.title("VoicePak မှ ကြိုဆိုပါတယ် 👋")
         self.para("မြန်မာလို ပြောလိုက်တာကို စာအဖြစ် ချက်ချင်းရိုက်ပေးဖို့ Google Gemini API key တစ်ခု လိုပါတယ်။ "
                   "အခမဲ့ ယူလို့ရပါတယ်။")
         self.para("① အောက်က ခလုတ်ကိုနှိပ်ပြီး Google account နဲ့ ဝင်ပါ\n"
                   "② \"Create API key\" ကိုနှိပ်ပြီး key ကို Copy ကူးပါ\n"
                   "③ ဒီအောက်က အကွက်ထဲ Paste လုပ်ပြီး \"စစ်ဆေးမယ်\" နှိပ်ပါ")
         if CODE_SERVER:
-            self.para("Gemini key ရှိပြီးသားဆို Crash Flow ထဲမှာ VPN မလိုဘဲ သုံးနိုင်ပါတယ်။ "
-                      "Key သို့မဟုတ် Crash Flow Code ကို အောက်မှာ ထည့်ပါ။", foreground="#6b7280")
+            self.para("Gemini key ရှိပြီးသားဆို VoicePak ထဲမှာ VPN မလိုဘဲ သုံးနိုင်ပါတယ်။ "
+                      "Key သို့မဟုတ် VoicePak Code ကို အောက်မှာ ထည့်ပါ။", foreground="#6b7280")
             codes = ttk.Frame(self.body)
             codes.pack(anchor="w", pady=(4, 0))
             self.trial_btn = ttk.Button(codes, text="🎁  အခမဲ့ ၅ မိနစ် စမ်းမယ်", command=self.get_trial)
@@ -1672,7 +1676,7 @@ class App:
         self.live = None           # LiveTranscriber of the current recording
         self.stats = Stats()
         self.history = deque(maxlen=20)  # (datetime, text), memory only
-        self.balance = None        # seconds left on the Crash Flow code, if one is used
+        self.balance = None        # seconds left on the VoicePak code, if one is used
         self.low_warned = False
 
         self.root = tk.Tk()
@@ -2071,7 +2075,7 @@ def main():
     import tkinter.messagebox  # noqa: F401  (used by SettingsWindow)
     if plat.already_running(DATA_DIR):
         where = "menu bar" if IS_MAC else "tray"
-        plat.alert(APP_NAME, f"Crash Flow က ဖွင့်ထားပြီးသားပါ ({where} မှာကြည့်ပါ)။")
+        plat.alert(APP_NAME, f"VoicePak က ဖွင့်ထားပြီးသားပါ ({where} မှာကြည့်ပါ)။")
         return
     log.info("Starting %s %s (burmese text shaping: %s)", APP_NAME, APP_VERSION,
              "raqm" if HAS_RAQM else "macOS" if CAN_SHAPE else "none")
