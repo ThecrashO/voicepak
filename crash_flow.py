@@ -2042,9 +2042,17 @@ class App:
             self.tray.stop()
         self.ui.put(("quit",))
 
+    def check_mac_listener(self):
+        try:
+            self.hotkeys.ensure_listening()
+        except Exception:
+            log.exception("Mac hotkey listener recovery failed")
+        self.root.after(1000, self.check_mac_listener)
+
     def run(self):
         self.bind_hotkey()
         if IS_MAC:
+            self.root.after(1000, self.check_mac_listener)
             # Tk already runs the Cocoa event loop on the main thread; the menu-bar icon
             # joins it, shown from this (main) thread rather than pystray's setup thread.
             plat.hide_dock_icon()

@@ -48,6 +48,28 @@ class MacHotkeyTest(unittest.TestCase):
             ("press", "translate"), ("release", "translate"),
         ])
 
+    def test_repeat_after_listener_exit_and_disabled_tap(self):
+        events = []
+        listener = mac.HotkeyListener(events.append, events.append, lambda: None)
+        with patch.object(mac, "MacKeyboardListener", side_effect=[Mock(), Mock()]) as factory:
+            listener.bind([("dictate", "right option"), ("translate", "right command")])
+            for attempt in range(3):
+                if attempt == 1:
+                    listener.listener.is_alive.return_value = False
+                    listener.ensure_listening()
+                if attempt == 2:
+                    with patch.object(Quartz, "CGEventTapIsEnabled", return_value=False), \
+                         patch.object(Quartz, "CGPreflightListenEventAccess", return_value=True), \
+                         patch.object(Quartz, "CGEventTapEnable") as enable:
+                        listener.ensure_listening()
+                        enable.assert_called_once_with(listener.listener._event_tap, True)
+                callbacks = factory.call_args.kwargs
+                for key in (mac.pkb.Key.alt_r, mac.pkb.Key.cmd_r):
+                    callbacks["on_press"](key)
+                    callbacks["on_release"](key)
+            self.assertEqual(factory.call_count, 2)
+        self.assertEqual(events, ["dictate", "dictate", "translate", "translate"] * 3)
+
     def test_capture_right_modifiers_without_triggering_dictation(self):
         dictation = queue.Queue()
         captured = []
@@ -139,7 +161,7 @@ class MacHotkeyTest(unittest.TestCase):
         listener.bind([(mode, key) for mode, key, _, _ in modes])
         self.assertIsNotNone(listener.listener, "Crash Flow did not start its keyboard listener")
         listener.listener.wait()
-        for mode, key, keycode, mask in modes:
+        for mode, key, keycode, mask in modes * 3:
             with self.subTest(key=key):
                 for pressed in (True, False):
                     event = Quartz.CGEventCreateKeyboardEvent(None, keycode, pressed)

@@ -226,10 +226,19 @@ class HotkeyListener:
     def bind(self, hotkeys):
         """hotkeys: [(mode, name)]."""
         self.keys = {KEY_NAMES[name.strip().lower()]: mode for mode, name in hotkeys if name and valid_hotkey(name)}
+        self.ensure_listening()
+
+    def ensure_listening(self):
+        """Restore a stopped listener or disabled event tap between holds."""
         if self.listener is None or not self.listener.is_alive():
             self.listener = MacKeyboardListener(on_press=self._press, on_release=self._release)
             self.listener.daemon = True
             self.listener.start()
+            return
+        tap = getattr(self.listener, "_event_tap", None)
+        if tap is not None and not Quartz.CGEventTapIsEnabled(tap) and Quartz.CGPreflightListenEventAccess():
+            Quartz.CGEventTapEnable(tap, True)
+            logging.getLogger("Crash Flow").info("Restored disabled macOS hotkey listener")
 
     def _press(self, key):
         if self.capture is not None:
