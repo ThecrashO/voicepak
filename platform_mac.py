@@ -238,7 +238,7 @@ class HotkeyListener:
         tap = getattr(self.listener, "_event_tap", None)
         if tap is not None and not Quartz.CGEventTapIsEnabled(tap) and Quartz.CGPreflightListenEventAccess():
             Quartz.CGEventTapEnable(tap, True)
-            logging.getLogger("Crash Flow").info("Restored disabled macOS hotkey listener")
+            logging.getLogger("VoicePak").info("Restored disabled macOS hotkey listener")
 
     def _press(self, key):
         if self.capture is not None:
