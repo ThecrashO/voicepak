@@ -42,7 +42,7 @@ else:
 
 APP_NAME = "Crash Flow"
 APP_VERSION = "1.4.10"
-REPO_URL = "https://github.com/ThecrashO/crash-flow"
+REPO_URL = "https://github.com/ThecrashO/voicepak"
 
 
 def _data_dir():
@@ -67,7 +67,7 @@ LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGener
 # The Worker accepts Crash Flow Codes and relays personal Gemini keys on a separate path.
 CODE_SERVER = os.environ.get("MF_SERVER", "https://crashflow.thecrasho.com")
 SAMPLE_RATE = 16000
-UPDATE_API = "https://api.github.com/repos/ThecrashO/crash-flow/releases/latest"
+UPDATE_API = "https://api.github.com/repos/ThecrashO/voicepak/releases/latest"
 MAX_RECORD_SECONDS = 300
 PASTE_KEYS = "⌘V" if IS_MAC else "Ctrl+V"
 UI_FONT = "Helvetica Neue" if IS_MAC else "Segoe UI"

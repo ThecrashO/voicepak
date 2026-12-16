@@ -1,6 +1,6 @@
 param(
     [string]$Ref = 'main',
-    [string]$Repo = 'ThecrashO/crash-flow'
+    [string]$Repo = 'ThecrashO/voicepak'
 )
 
 $ErrorActionPreference = 'Stop'
