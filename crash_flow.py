@@ -695,8 +695,9 @@ def mm_number(n):
     return f"{n:,}".translate(MM_DIGITS)
 
 
-def friendly_error(err):
-    """Short Burmese explanation for the floating indicator; details go to the log."""
+def friendly_error(err, code=False):
+    """Short Burmese explanation for the floating indicator; details go to the log.
+    code: the request went out with a Crash Flow Code, so on the owner's Gemini key."""
     msg = str(err).lower()
     if isinstance(err, requests.ConnectionError):
         return "အင်တာနက် ချိတ်မရပါ"
@@ -718,6 +719,10 @@ def friendly_error(err):
         return "ဒီနေရာကနေ Gemini သုံးခွင့်မရှိပါ"
     if "api_key_invalid" in msg or "api key not valid" in msg or "error 401" in msg or "error 403" in msg:
         return "API key မှားနေပါတယ် - Settings မှာစစ်ပါ"
+    if "error 429" in msg and not code and ("spending cap" in msg or "spend cap" in msg):
+        # The user's own key hit its project's monthly cap in AI Studio: waiting won't help.
+        # A Code user can't change the owner's cap, so they get the plain "wait" below.
+        return "Gemini လစဉ်သုံးငွေ limit ပြည့်ပြီ - aistudio.google.com/spend မှာ တိုးပါ"
     if "error 429" in msg:
         return "သုံးနိုင်တဲ့ အကြိမ်ရေ ပြည့်သွားပြီ - ခဏစောင့်ပါ"
     if "error 404" in msg:
@@ -1590,7 +1595,8 @@ class SetupWizard:
             self.mic_btn.configure(state="normal")
             if error:
                 log.error("Mic test: %s", error)
-                self.mic_result.configure(text=f"❌ {friendly_error(error)}", foreground="#e5484d")
+                self.mic_result.configure(text=f"❌ {friendly_error(error, using_code(self.cfg))}",
+                                          foreground="#e5484d")
             elif not text:
                 self.mic_result.configure(text="စကားသံ မတွေ့ပါ။ ထပ်ပြောကြည့်ပါ", foreground="#e5484d")
             else:
@@ -1913,7 +1919,7 @@ class App:
         except Exception as e:
             log.error("%s", e)
             self.beep(300, 250)
-            self.set_state("idle", friendly_error(e))
+            self.set_state("idle", friendly_error(e, using_code(self.cfg)))
             return
         heard = time.time() - t0
         note = None
