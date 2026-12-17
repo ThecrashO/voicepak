@@ -76,6 +76,8 @@ MIC_SETTINGS = ("System Settings → Privacy & Security → Microphone" if IS_MA
                 else "Windows Settings → Privacy → Microphone")
 TRAY_HINT = ("Menu bar ပေါ်က 🟢 icon ကိုနှိပ်ရင် ဖွင့်/ပိတ်၊ Settings နဲ့ အကူအညီ ရှိပါတယ်။" if IS_MAC
              else "နာရီဘေးက 🟢 icon ကိုနှိပ်ရင် ဖွင့်/ပိတ် လုပ်လို့ရပါတယ်။ Right-click နှိပ်ရင် Settings နဲ့ အကူအညီ ရှိပါတယ်။")
+NO_SPEECH = "စကားသံ မတွေ့ပါ - ထပ်ပြောကြည့်ပါ"
+NO_MIC_AUDIO = "Mic က အသံ မရပါ - Mic ကို စစ်ပါ"
 
 
 def scrub_old_log():
@@ -459,7 +461,9 @@ class LiveTranscriber:
             raise self.error
         if not finished:
             raise RuntimeError("Live transcription timed out")
-        return " ".join(f for f in self.finals if f)
+        # The end of speech can arrive before the final transcript: keep the words
+        # already shown rather than returning nothing.
+        return " ".join(f for f in self.finals if f) or self.interim.strip()
 
     def cancel(self):
         self.cancelled = True
@@ -1890,10 +1894,15 @@ class App:
         audio = self.recorder.stop()
         live, self.live = self.live, None
         self.beep(600, 70)
-        if audio is None or time.time() - self.started_at < self.cfg["min_seconds"]:
+        held = time.time() - self.started_at
+        if audio is None or held < self.cfg["min_seconds"]:
             if live:
                 live.cancel()
-            self.set_state("idle")
+            if audio is None and held >= self.cfg["min_seconds"]:
+                log.warning("No audio arrived from the microphone in %.1fs", held)
+                self.set_state("idle", NO_MIC_AUDIO)
+            else:  # a short tap
+                self.set_state("idle")
             return
         self.set_state("transcribing")
         threading.Thread(target=self.process, args=(audio, self.mode, live), daemon=True).start()
@@ -1901,9 +1910,13 @@ class App:
     def transcribe(self, audio, live):
         if live:
             try:
-                return live.finish()
+                text = live.finish()
             except Exception as e:
                 log.warning("Live transcription failed, sending the recording instead: %s", e)
+            else:
+                if text:
+                    return text
+                log.info("Live transcription returned no text, sending the recording instead")
         return transcribe(self.cfg, to_wav_bytes(audio))
 
     def process(self, audio, mode, live=None):
@@ -1937,6 +1950,8 @@ class App:
             self.stats.add(len(text), len(audio) / SAMPLE_RATE)
             self.history.append((datetime.now(), text))
             self.update_menu()
+        else:
+            log.info("No speech recognised in %.1fs of audio", len(audio) / SAMPLE_RATE)
         if using_code(self.cfg):
             self.refresh_balance()
         if not self.enabled:
@@ -1945,8 +1960,10 @@ class App:
             self.set_state("idle", note)
         elif text and self.cfg["keep_in_clipboard"]:
             self.set_state("done", f"Copy ကူးထားပြီး — {PASTE_KEYS} နဲ့လည်း ထည့်လို့ရ")
+        elif text:
+            self.set_state("done")
         else:
-            self.set_state("done" if text else "idle")
+            self.set_state("idle", NO_SPEECH)
 
     # --- updates
 
