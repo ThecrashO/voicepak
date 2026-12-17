@@ -24,7 +24,7 @@ jobs:
         run: python -m pip install -r requirements.txt pyinstaller
 
       - name: Unit tests
-        run: python -m unittest discover -s tests -p "test_friendly_error.py" -v
+        run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Build icon
         run: python -c "import crash_flow as m; m.make_icon(m.STATE_COLORS['idle'], 256).save('icon.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
