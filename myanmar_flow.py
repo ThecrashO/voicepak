@@ -42,7 +42,7 @@ else:
 
 APP_NAME = "Myanmar Flow"
 APP_VERSION = "1.4.1"
-REPO_URL = "https://github.com/ThecrashO/voicepak"
+REPO_URL = "https://github.com/ThecrashO/myanmar-flow"
 
 
 def _data_dir():
@@ -68,7 +68,7 @@ LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGener
 # It speaks the same paths as Google, so only the address and the login change.
 CODE_SERVER = os.environ.get("MF_SERVER", "https://voicepak.thecrasho.com")
 SAMPLE_RATE = 16000
-UPDATE_API = "https://api.github.com/repos/ThecrashO/voicepak/releases/latest"
+UPDATE_API = "https://api.github.com/repos/ThecrashO/myanmar-flow/releases/latest"
 MAX_RECORD_SECONDS = 300
 PASTE_KEYS = "⌘V" if IS_MAC else "Ctrl+V"
 UI_FONT = "Helvetica Neue" if IS_MAC else "Segoe UI"
