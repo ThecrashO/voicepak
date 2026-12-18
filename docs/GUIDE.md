@@ -54,28 +54,28 @@ Mac version က Windows version နဲ့ အတူတူပါပဲ။ မတ�
 
 | About This Mac မှာ ပေါ်တာ | Download လုပ်ရမယ့် file |
 |---|---|
-| **Chip**: Apple M1, M2, M3, M4 ... | **`MyanmarFlow-mac.zip`** |
-| **Processor**: Intel Core ... | **`MyanmarFlow-mac-intel.zip`** |
+| **Chip**: Apple M1, M2, M3, M4 ... | **`Myanmar Flow-mac.zip`** |
+| **Processor**: Intel Core ... | **`Myanmar Flow-mac-intel.zip`** |
 
 macOS **14 (Sonoma) ဒါမှမဟုတ် အသစ်** လိုပါတယ်။ (Apple menu → About This Mac → **macOS** မှာ ကြည့်ပါ)
 
 ### Install လုပ်နည်း
 
-1. [Release စာမျက်နှာ](https://github.com/ThecrashO/voicepak/releases/latest) ကနေ ကိုယ့် Mac နဲ့ ကိုက်တဲ့ zip (**`MyanmarFlow-mac.zip`** ဒါမှမဟုတ် Intel Mac ဆိုရင် **`MyanmarFlow-mac-intel.zip`**) ကို download လုပ်ပါ
-2. Zip ကို နှစ်ချက်နှိပ်ဖွင့်ပါ → ထွက်လာတဲ့ **MyanmarFlow** ကို **Applications** folder ထဲ ဆွဲထည့်ပါ
-3. ပထမဆုံးအကြိမ် ဖွင့်တဲ့အခါ **"MyanmarFlow" Not Opened / Apple could not verify...** ပေါ်ပါမယ်
+1. [Release စာမျက်နှာ](https://github.com/ThecrashO/myanmar-flow/releases/latest) ကနေ ကိုယ့် Mac နဲ့ ကိုက်တဲ့ zip (**`Myanmar Flow-mac.zip`** ဒါမှမဟုတ် Intel Mac ဆိုရင် **`Myanmar Flow-mac-intel.zip`**) ကို download လုပ်ပါ
+2. Zip ကို နှစ်ချက်နှိပ်ဖွင့်ပါ → ထွက်လာတဲ့ **Myanmar Flow** ကို **Applications** folder ထဲ ဆွဲထည့်ပါ
+3. ပထမဆုံးအကြိမ် ဖွင့်တဲ့အခါ **"Myanmar Flow" Not Opened / Apple could not verify...** ပေါ်ပါမယ်
    - **Move to Trash** မနှိပ်ပါနဲ့၊ **Done** ကို နှိပ်ပါ
    - ဘယ်ဘက်အပေါ်ထောင့်က Apple မီနူး → **System Settings → Privacy & Security** ကိုသွားပြီး အောက်ဆုံးနားက **Open Anyway** ကိုနှိပ်ပါ
    - Mac password (ဒါမှမဟုတ် Touch ID) ထည့်ပြီး **Open** ကို နှိပ်ပါ။ တစ်ခါပဲ လုပ်ရပါတယ်
    - (Apple ကို ပိုက်ဆံပေးပြီး လက်မှတ် မထိုးထားလို့ ပေါ်တာပါ။ app က ဘေးကင်းပါတယ်)
-   - **Open Anyway** မပေါ်ရင် Terminal မှာ `xattr -dr com.apple.quarantine /Applications/MyanmarFlow.app` ကို run ပြီး app ကို ပြန်ဖွင့်ပါ
+   - **Open Anyway** မပေါ်ရင် Terminal မှာ `xattr -dr com.apple.quarantine "/Applications/Myanmar Flow.app"` ကို run ပြီး app ကို ပြန်ဖွင့်ပါ
 
 ### ခွင့်ပြုချက် ၂ ခု ပေးရပါမယ်
 
 | ခွင့်ပြုချက် | ဘာလို့လဲ | ဘယ်မှာ ပေးရလဲ |
 |---|---|---|
 | 🎙️ **Microphone** | အသံဖမ်းဖို့ | ပထမဆုံး ပြောတဲ့အခါ box ပေါ်လာရင် **Allow** |
-| ⌨️ **Accessibility** | Key ဖိတာ သိဖို့နဲ့ စာ Paste လုပ်ဖို့ | **System Settings → Privacy & Security → Accessibility** မှာ **MyanmarFlow** ကို ဖွင့်ပါ |
+| ⌨️ **Accessibility** | Key ဖိတာ သိဖို့နဲ့ စာ Paste လုပ်ဖို့ | **System Settings → Privacy & Security → Accessibility** မှာ **Myanmar Flow** ကို ဖွင့်ပါ |
 
 Accessibility ဖွင့်ပြီးရင် app ကို **ပိတ်ပြီး ပြန်ဖွင့်**ပါ (menu bar icon → Quit)။ မဟုတ်ရင် key ဖိလို့ ဘာမှ မဖြစ်တာမျိုး ရှိနိုင်ပါတယ်။
 
@@ -98,7 +98,7 @@ Mac keyboard မှာ ညာဘက် Ctrl မရှိလို့ ဒီ key 
 - 🟢 Icon က screen **အပေါ်ညာဘက် menu bar** မှာ ပေါ်ပါတယ် (Windows မှာ နာရီဘေး)။ နှိပ်ရင် menu ပွင့်ပါတယ်။
 - Dock မှာ icon မပေါ်ပါ (နောက်ကွယ်မှာ အလုပ်လုပ်နေတာပါ)။
 - Settings တွေ သိမ်းတဲ့နေရာ: `~/Library/Application Support/MyanmarFlow/`
-- ဖျက်ချင်ရင်: Applications ထဲက MyanmarFlow ကို Trash ထဲ ဆွဲထည့်ပါ။ Mac စဖွင့်ရင် အလိုလိုဖွင့်တာ ပိတ်ချင်ရင် Settings မှာ အရင် ပိတ်ပါ။
+- ဖျက်ချင်ရင်: Applications ထဲက Myanmar Flow ကို Trash ထဲ ဆွဲထည့်ပါ။ Mac စဖွင့်ရင် အလိုလိုဖွင့်တာ ပိတ်ချင်ရင် Settings မှာ အရင် ပိတ်ပါ။
 
 ---
 
@@ -147,20 +147,20 @@ Google က Gemini API ကို [သုံးခွင့်ပြုထား�
 
 ### အဆင့် 3.1 — Download လုပ်ပါ
 
-1. ဒီ link ကိုဖွင့်ပါ 👉 **https://github.com/ThecrashO/voicepak/releases/latest**
+1. ဒီ link ကိုဖွင့်ပါ 👉 **https://github.com/ThecrashO/myanmar-flow/releases/latest**
 2. စာမျက်နှာ အောက်နားက **Assets** ဆိုတဲ့ အပိုင်းမှာ ဖိုင် ၂ ခု တွေ့ပါမယ်:
 
 | ဖိုင် | ဘယ်ဟာ ယူရမလဲ |
 |---|---|
-| **`MyanmarFlow-Setup.exe`** | ✅ **ဒါကို ယူပါ** (အများစုအတွက်) |
-| `MyanmarFlow.exe` | Install မလုပ်ဘဲ USB ထဲကနေ တိုက်ရိုက် run ချင်သူတွေအတွက် |
+| **`Myanmar Flow Setup.exe`** | ✅ **ဒါကို ယူပါ** (အများစုအတွက်) |
+| `Myanmar Flow.exe` | Install မလုပ်ဘဲ USB ထဲကနေ တိုက်ရိုက် run ချင်သူတွေအတွက် |
 
-3. `MyanmarFlow-Setup.exe` ကို နှိပ်ပြီး download လုပ်ပါ။
+3. `Myanmar Flow Setup.exe` ကို နှိပ်ပြီး download လုပ်ပါ။
    Browser က "ဒီဖိုင်က အန္တရာယ်ရှိနိုင်တယ်" လို့ ပြောရင် **Keep** (သိမ်းထားမယ်) ကို ရွေးပါ။
 
 ### အဆင့် 3.2 — Install လုပ်ပါ
 
-1. Download ထားတဲ့ `MyanmarFlow-Setup.exe` ကို **double-click** နှိပ်ပါ။
+1. Download ထားတဲ့ `Myanmar Flow Setup.exe` ကို **double-click** နှိပ်ပါ။
 2. **အပြာရောင် box** — **"Windows protected your PC"** ပေါ်လာပါလိမ့်မယ်။ ဒါ ပုံမှန်ပါပဲ:
    - ① box ထဲက **More info** ဆိုတဲ့ စာကို နှိပ်ပါ
    - ② ပေါ်လာတဲ့ **Run anyway** ခလုတ်ကို နှိပ်ပါ
@@ -545,10 +545,10 @@ Hotkey အကွက်မှာ key နာမည်ကို English စာလ�
 Version အသစ် ထွက်ရင်:
 1. နာရီဘေးမှာ **"Version x.x.x ထွက်ပါပြီ"** notification ပေါ်လာပါမယ်
 2. Tray icon → Right-click → **⬆ Version အသစ် ရယူရန်** နှိပ်ပါ
-3. ပွင့်လာတဲ့ စာမျက်နှာကနေ **`MyanmarFlow-Setup.exe`** ကို download လုပ်ပြီး install လုပ်ပါ
+3. ပွင့်လာတဲ့ စာမျက်နှာကနေ **`Myanmar Flow Setup.exe`** ကို download လုပ်ပြီး install လုပ်ပါ
 4. ဟောင်းတဲ့ version ပေါ်ကို အလိုလို အစားထိုးပေးပါတယ် — **API key နဲ့ setting တွေ မပျောက်ပါဘူး**
 
-v1.0.x သုံးနေသူတွေကတော့ notification မရပါဘူး (v1.1.0 ကစပြီး ပါတာမို့) — [Releases](https://github.com/ThecrashO/voicepak/releases/latest) ကနေ ကိုယ်တိုင် download လုပ်ပါ။
+v1.0.x သုံးနေသူတွေကတော့ notification မရပါဘူး (v1.1.0 ကစပြီး ပါတာမို့) — [Releases](https://github.com/ThecrashO/myanmar-flow/releases/latest) ကနေ ကိုယ်တိုင် download လုပ်ပါ။
 
 ### Uninstall (ဖျက်ချင်ရင်)
 
@@ -670,7 +670,7 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 - 📝 Log ဖိုင်ထဲမှာ **ပြောတဲ့စာကို မသိမ်းပါဘူး**။
 - 🕘 **မကြာခင်က စာများ** စာရင်းကို memory ထဲမှာပဲ ထားပြီး app ပိတ်ရင် ပျောက်ပါတယ်။ Dashboard အတွက် **ဂဏန်းတွေ** (ရက်စွဲ၊ စာလုံးအရေအတွက်၊ ပြောတဲ့ စက္ကန့်) ကိုပဲ `stats.json` မှာ သိမ်းပါတယ်။
 - 🔄 Update ရှိမရှိ စစ်ဖို့ တစ်ရက်တစ်ခါ GitHub ကို နောက်ဆုံး version နံပါတ် မေးပါတယ် (သင့်အသံ၊ စာ၊ key မပို့ပါ)။ Settings မှာ ပိတ်လို့ရပါတယ်။
-- 🔓 Code အားလုံးကို [GitHub](https://github.com/ThecrashO/voicepak) မှာ ဘယ်သူမဆို စစ်ကြည့်လို့ရပါတယ်။
+- 🔓 Code အားလုံးကို [GitHub](https://github.com/ThecrashO/myanmar-flow) မှာ ဘယ်သူမဆို စစ်ကြည့်လို့ရပါတယ်။
 
 ---
 
@@ -680,7 +680,7 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 
 ဒီလမ်းညွှန်မှာ အဖြေမတွေ့ရင်:
 
-1. Tray icon → Right-click → **ပြဿနာတင်ပြရန်** (သို့မဟုတ် 👉 [ဒီမှာ နှိပ်ပါ](https://github.com/ThecrashO/voicepak/issues/new/choose))
+1. Tray icon → Right-click → **ပြဿနာတင်ပြရန်** (သို့မဟုတ် 👉 [ဒီမှာ နှိပ်ပါ](https://github.com/ThecrashO/myanmar-flow/issues/new/choose))
 2. **🐞 ပြဿနာ တင်ပြရန်** ကို ရွေးပြီး form ကို ဖြည့်ပါ — မြန်မာလို ရေးလို့ရပါတယ်
 3. GitHub account လိုပါတယ် (အခမဲ့ — [github.com/signup](https://github.com/signup))
 
@@ -692,7 +692,7 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 
 🔒 **API key ကို ဘယ်တော့မှ မတင်ပါနဲ့။** Screenshot / log မှာ key ပါမပါ အရင် စစ်ပါ။
 
-**အကြံဉာဏ် ပေးချင်ရင်** 👉 [💡 Feature အကြံပြုရန်](https://github.com/ThecrashO/voicepak/issues/new/choose)
+**အကြံဉာဏ် ပေးချင်ရင်** 👉 [💡 Feature အကြံပြုရန်](https://github.com/ThecrashO/myanmar-flow/issues/new/choose)
 
 ---
 
@@ -715,5 +715,5 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 ---
 
 <p align="center">
-<a href="../README.md">⬅️ README သို့ ပြန်သွားရန်</a> · <a href="https://github.com/ThecrashO/voicepak/releases/latest">⬇️ Download</a>
+<a href="../README.md">⬅️ README သို့ ပြန်သွားရန်</a> · <a href="https://github.com/ThecrashO/myanmar-flow/releases/latest">⬇️ Download</a>
 </p>

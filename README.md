@@ -4,7 +4,7 @@
 *Burmese voice typing for Windows and macOS · [English](#english)*
 
 <p align="center">
-  <a href="https://github.com/ThecrashO/voicepak/releases/latest"><b>⬇️ Download (Windows · Mac · အခမဲ့)</b></a>
+  <a href="https://github.com/ThecrashO/myanmar-flow/releases/latest"><b>⬇️ Download (Windows · Mac · အခမဲ့)</b></a>
   &nbsp;·&nbsp;
   <a href="docs/GUIDE.md"><b>📘 အသုံးပြုနည်း လမ်းညွှန်</b></a>
 </p>
@@ -13,7 +13,7 @@
 
 ## စသုံးနည်း
 
-1. **Install** — `MyanmarFlow-Setup.exe` ကို ဖွင့်ပါ။ အပြာရောင် box ပေါ်ရင် **More info → Run anyway** ([ဘာလို့လဲ?](docs/GUIDE.md#s3))
+1. **Install** — `Myanmar Flow Setup.exe` ကို ဖွင့်ပါ။ အပြာရောင် box ပေါ်ရင် **More info → Run anyway** ([ဘာလို့လဲ?](docs/GUIDE.md#s3))
 2. **API key ထည့်** — Wizard က မြန်မာလို လမ်းပြပေးပါမယ်။ Google account နဲ့ အခမဲ့ ယူရပါတယ် ([အသေးစိတ်](docs/GUIDE.md#s4))။ Key မယူချင်ရင် **Myanmar Flow Code** နဲ့လည်း သုံးလို့ရ — Setup မှာ **🎁 အခမဲ့ ၅ မိနစ်** စမ်းပြီး [ဒီမှာ ဝယ်](https://voicepak.thecrasho.com/buy) ([အသေးစိတ်](docs/GUIDE.md#code))
 3. **ပြော** — စာရိုက်မယ့်နေရာ နှိပ် → **ညာဘက် `Ctrl`** ဖိထား → ပြော → လွှတ်
 
@@ -26,7 +26,7 @@
 
 ### 🍎 Mac
 
-- `MyanmarFlow-mac.zip` ကို download လုပ်ပါ (Intel Mac ဆိုရင် `MyanmarFlow-mac-intel.zip`)
+- `Myanmar Flow-mac.zip` ကို download လုပ်ပါ (Intel Mac ဆိုရင် `Myanmar Flow-mac-intel.zip`)
 - ပထမဆုံးဖွင့်တဲ့အခါ "Apple could not verify…" ပေါ်ရင် **Move to Trash** မနှိပ်ဘဲ **Done** နှိပ်ပါ
 - **System Settings → Privacy & Security** မှာ **Open Anyway** ကို နှိပ်ပါ
 - Key က **ညာ `Option`** (English က **ညာ `Command`**) — [Mac လမ်းညွှန် →](docs/GUIDE.md#mac)
@@ -54,7 +54,7 @@
 - **Internet** လိုပါတယ်။ Free API key မှာ **တစ်ရက် limit** ရှိပါတယ် ([အသေးစိတ်](docs/GUIDE.md#s12))။
 - Google က **မြန်မာနိုင်ငံထဲမှာ Gemini API ကို ခွင့်မပြုသေးပါ** ([စာရင်း](https://ai.google.dev/gemini-api/docs/available-regions))။ မြန်မာပြည်ထဲကနေ **ကိုယ်ပိုင် key** နဲ့ သုံးရင် **VPN ဖွင့်ထားရပါမယ်** (key ယူတုန်းရော သုံးနေတုန်းပါ)။ **Code** နဲ့ သုံးရင်တော့ VPN မလိုပါ ([အသေးစိတ်](docs/GUIDE.md#code))။
 
-**အကူအညီ:** [ပြဿနာဖြေရှင်းနည်း](docs/GUIDE.md#s14) · [FAQ](docs/GUIDE.md#s15) · [ပြဿနာ / အကြံ တင်ရန်](https://github.com/ThecrashO/voicepak/issues/new/choose) (မြန်မာလို ရေးလို့ရ)
+**အကူအညီ:** [ပြဿနာဖြေရှင်းနည်း](docs/GUIDE.md#s14) · [FAQ](docs/GUIDE.md#s15) · [ပြဿနာ / အကြံ တင်ရန်](https://github.com/ThecrashO/myanmar-flow/issues/new/choose) (မြန်မာလို ရေးလို့ရ)
 
 ---
 
@@ -81,7 +81,7 @@ py -m venv .venv
 .venv\Scripts\pythonw myanmar_flow.py
 ```
 
-Platform code lives in `platform_win.py` and `platform_mac.py`. `build.bat` builds `dist\MyanmarFlow.exe` with PyInstaller, and `installer.iss` builds the installer with [Inno Setup](https://jrsoftware.org/isinfo.php). Pushing a `v*` tag builds the Windows installer and the two Mac zips (Apple Silicon and Intel) on GitHub Actions and publishes a release.
+Platform code lives in `platform_win.py` and `platform_mac.py`. `build.bat` builds `dist\Myanmar Flow.exe` with PyInstaller, and `installer.iss` builds the installer with [Inno Setup](https://jrsoftware.org/isinfo.php). Pushing a `v*` tag builds the Windows installer and the two Mac zips (Apple Silicon and Intel) on GitHub Actions and publishes a release.
 
 </details>
 
