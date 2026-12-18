@@ -176,9 +176,6 @@ class HotkeyListener:
 
 # ---------------------------------------------------------------- clipboard and paste
 
-_controller = pkb.Controller()
-
-
 def copy_text(text):
     board = AppKit.NSPasteboard.generalPasteboard()
     board.clearContents()
@@ -198,9 +195,13 @@ def foreground_window():
 
 
 def send_paste():
-    with _controller.pressed(pkb.Key.cmd):
-        _controller.press("v")
-        _controller.release("v")
+    if not Quartz.CGPreflightPostEventAccess():
+        raise PermissionError("macOS Accessibility permission required for paste")
+    # Use the physical V key so Command-V also works with a Burmese layout.
+    for down in (True, False):
+        event = Quartz.CGEventCreateKeyboardEvent(None, 0x09, down)
+        Quartz.CGEventSetFlags(event, Quartz.kCGEventFlagMaskCommand)
+        Quartz.CGEventPost(Quartz.kCGSessionEventTap, event)
 
 
 # ---------------------------------------------------------------- beeps
