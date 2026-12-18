@@ -703,6 +703,10 @@ def friendly_error(err, code=False):
         return "အင်တာနက် ချိတ်မရပါ"
     if isinstance(err, requests.Timeout):
         return "အင်တာနက် နှေးလွန်းပါတယ် - ထပ်စမ်းပါ"
+    if not code and "mf_no_minutes" not in msg and ("error 402" in msg or "status 402" in msg):
+        # Google itself refused the user's own key: its project's prepaid credit is used up.
+        # Crash Flow minutes have nothing to do with it, so don't send them to buy any.
+        return "Gemini credit ကုန်ပြီ - aistudio.google.com/billing မှာ ဖြည့်ပါ"
     if "mf_no_minutes" in msg or "error 402" in msg or "status 402" in msg:
         return "မိနစ် ကုန်ပါပြီ - Icon → 💳 နဲ့ ဖြည့်ပါ"
     if "mf_code_expired" in msg:
