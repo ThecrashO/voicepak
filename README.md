@@ -8,7 +8,7 @@
 ![Crash Flow pill](docs/images/crash-flow-pill.png)
 
 <p align="center">
-  <a href="https://github.com/ThecrashO/voicepak/releases/latest"><b>⬇️ Download (Windows · Mac · အခမဲ့)</b></a>
+  <a href="https://github.com/ThecrashO/crash-flow/releases/latest"><b>⬇️ Download (Windows · Mac · အခမဲ့)</b></a>
   &nbsp;·&nbsp;
   <a href="docs/GUIDE.md"><b>📘 အသုံးပြုနည်း လမ်းညွှန်</b></a>
 </p>
@@ -56,9 +56,9 @@
 ## သိထားရန်
 
 - **Internet** လိုပါတယ်။ Free API key မှာ **တစ်ရက် limit** ရှိပါတယ် ([အသေးစိတ်](docs/GUIDE.md#s12))။
-- Google က **မြန်မာနိုင်ငံထဲမှာ Gemini API ကို ခွင့်မပြုသေးပါ** ([စာရင်း](https://ai.google.dev/gemini-api/docs/available-regions))။ AI Studio မှာ key ယူဖို့ VPN လိုနိုင်ပါတယ်။ ရှိပြီးသား Gemini key သို့မဟုတ် Crash Flow Code ကို app ထဲထည့်ပြီး Crash Flow server ကနေ VPN မလိုဘဲ သုံးနိုင်ပါတယ် ([အသေးစိတ်](docs/GUIDE.md#code))။
+- Google က **မြန်မာနိုင်ငံထဲမှာ Gemini API ကို ခွင့်မပြုသေးပါ** ([စာရင်း](https://ai.google.dev/gemini-api/docs/available-regions))။ မြန်မာပြည်ထဲကနေ **ကိုယ်ပိုင် key** နဲ့ သုံးရင် **VPN ဖွင့်ထားရပါမယ်** (key ယူတုန်းရော သုံးနေတုန်းပါ)။ **Code** နဲ့ သုံးရင်တော့ VPN မလိုပါ ([အသေးစိတ်](docs/GUIDE.md#code))။
 
-**အကူအညီ:** [ပြဿနာဖြေရှင်းနည်း](docs/GUIDE.md#s14) · [FAQ](docs/GUIDE.md#s15) · [ပြဿနာ / အကြံ တင်ရန်](https://github.com/ThecrashO/voicepak/issues/new/choose) (မြန်မာလို ရေးလို့ရ)
+**အကူအညီ:** [ပြဿနာဖြေရှင်းနည်း](docs/GUIDE.md#s14) · [FAQ](docs/GUIDE.md#s15) · [ပြဿနာ / အကြံ တင်ရန်](https://github.com/ThecrashO/crash-flow/issues/new/choose) (မြန်မာလို ရေးလို့ရ)
 
 ---
 
@@ -70,7 +70,7 @@
 
 **First launch shows a warning. It's only a warning and does no harm.** The app isn't paid-signed by Microsoft or notarized by Apple, so Windows shows a blue SmartScreen box and macOS says "Apple could not verify…". Nothing was found in the app; every unsigned app gets this. All the code is in this repo, and the installers are built from it on GitHub Actions ([release workflow](.github/workflows/release.yml)). Windows: **More info → Run anyway**. Mac: **Done**, then **System Settings → Privacy & Security → Open Anyway**. You only do this once.
 
-It uses your own free [Gemini API key](https://aistudio.google.com/apikey). The Gemini API is [not available in Myanmar](https://ai.google.dev/gemini-api/docs/available-regions) yet, so getting a key from AI Studio may require a VPN. Once you have a key, Crash Flow can relay requests through its server.
+It uses your own free [Gemini API key](https://aistudio.google.com/apikey). The Gemini API is [not available in Myanmar](https://ai.google.dev/gemini-api/docs/available-regions) yet, so inside Myanmar an own key needs a VPN. A Crash Flow Code works without one.
 
 <details>
 <summary><b>How it works and building from source</b></summary>
@@ -86,10 +86,6 @@ py -m venv .venv
 ```
 
 Platform code lives in `platform_win.py` and `platform_mac.py`. `build.bat` builds `dist\CrashFlow.exe` with PyInstaller, and `installer.iss` builds the installer with [Inno Setup](https://jrsoftware.org/isinfo.php). Pushing a `v*` tag builds the Windows installer and the two Mac zips (Apple Silicon and Intel) on GitHub Actions and publishes a release.
-
-For a local macOS build, install the requirements and PyInstaller, then run
-`PYTHON=.venv/bin/python ./build-mac.sh` with that interpreter path updated as needed.
-The app is written to `build/macos/dist/CrashFlow.app`.
 
 </details>
 

@@ -61,7 +61,7 @@ macOS **14 (Sonoma) ဒါမှမဟုတ် အသစ်** လိုပါ�
 
 ### Install လုပ်နည်း
 
-1. [Release စာမျက်နှာ](https://github.com/ThecrashO/voicepak/releases/latest) ကနေ ကိုယ့် Mac နဲ့ ကိုက်တဲ့ zip (**`CrashFlow-mac.zip`** ဒါမှမဟုတ် Intel Mac ဆိုရင် **`CrashFlow-mac-intel.zip`**) ကို download လုပ်ပါ
+1. [Release စာမျက်နှာ](https://github.com/ThecrashO/crash-flow/releases/latest) ကနေ ကိုယ့် Mac နဲ့ ကိုက်တဲ့ zip (**`CrashFlow-mac.zip`** ဒါမှမဟုတ် Intel Mac ဆိုရင် **`CrashFlow-mac-intel.zip`**) ကို download လုပ်ပါ
 2. Zip ကို နှစ်ချက်နှိပ်ဖွင့်ပါ → ထွက်လာတဲ့ **CrashFlow** ကို **Applications** folder ထဲ ဆွဲထည့်ပါ
 3. ပထမဆုံးအကြိမ် ဖွင့်တဲ့အခါ **"CrashFlow" Not Opened / Apple could not verify...** ပေါ်ပါမယ်
    - **Move to Trash** မနှိပ်ပါနဲ့၊ **Done** ကို နှိပ်ပါ
@@ -135,7 +135,7 @@ Google က Gemini API ကို [သုံးခွင့်ပြုထား�
 ဒါကြောင့် မြန်မာပြည်ထဲကနေ သုံးရင် "ဒီနေရာကနေ Gemini သုံးခွင့်မရှိပါ" ဆိုတဲ့ error ပေါ်နိုင်ပါတယ်။
 ပြည်ပ (ထိုင်း၊ စင်္ကာပူ၊ မလေးရှား၊ ဂျပန် ...) မှာ နေတဲ့သူတွေကတော့ ပြဿနာ မရှိပါဘူး။
 
-🔐 **Gemini key ရှိပြီးသားဆို Crash Flow ထဲမှာ VPN မလိုဘဲ သုံးနိုင်ပါတယ်။** App က key ကို Crash Flow server ဆီ HTTPS နဲ့ ပို့ပြီး server က Gemini ကို ဆက်ခေါ်ပါတယ်။ AI Studio မှာ key ယူဖို့ VPN လိုနိုင်ပါတယ်။
+🔐 **မြန်မာပြည်ထဲကနေ ကိုယ်ပိုင် key နဲ့ သုံးမယ်ဆိုရင် VPN ဖွင့်ထားရပါမယ်** — key ယူတဲ့အချိန် (aistudio.google.com) ရော၊ Crash Flow နဲ့ ပြောနေတဲ့အချိန်ပါ။ VPN ပိတ်လိုက်ရင် "ဒီနေရာကနေ Gemini သုံးခွင့်မရှိပါ" ပေါ်ပါမယ်။
 
 🎫 **VPN မသုံးချင်ရင် [Crash Flow Code](#code) နဲ့ သုံးပါ။** Code နဲ့ဆိုရင် Crash Flow server ကနေ Google ကို ဆက်ပေးလို့ VPN မလိုပါ။
 
@@ -147,7 +147,7 @@ Google က Gemini API ကို [သုံးခွင့်ပြုထား�
 
 ### အဆင့် 3.1 — Download လုပ်ပါ
 
-1. ဒီ link ကိုဖွင့်ပါ 👉 **https://github.com/ThecrashO/voicepak/releases/latest**
+1. ဒီ link ကိုဖွင့်ပါ 👉 **https://github.com/ThecrashO/crash-flow/releases/latest**
 2. စာမျက်နှာ အောက်နားက **Assets** ဆိုတဲ့ အပိုင်းမှာ ဖိုင် ၂ ခု တွေ့ပါမယ်:
 
 | ဖိုင် | ဘယ်ဟာ ယူရမလဲ |
@@ -548,7 +548,7 @@ Version အသစ် ထွက်ရင်:
 3. ပွင့်လာတဲ့ စာမျက်နှာကနေ **`CrashFlow-Setup.exe`** ကို download လုပ်ပြီး install လုပ်ပါ
 4. ဟောင်းတဲ့ version ပေါ်ကို အလိုလို အစားထိုးပေးပါတယ် — **API key နဲ့ setting တွေ မပျောက်ပါဘူး**
 
-v1.0.x သုံးနေသူတွေကတော့ notification မရပါဘူး (v1.1.0 ကစပြီး ပါတာမို့) — [Releases](https://github.com/ThecrashO/voicepak/releases/latest) ကနေ ကိုယ်တိုင် download လုပ်ပါ။
+v1.0.x သုံးနေသူတွေကတော့ notification မရပါဘူး (v1.1.0 ကစပြီး ပါတာမို့) — [Releases](https://github.com/ThecrashO/crash-flow/releases/latest) ကနေ ကိုယ်တိုင် download လုပ်ပါ။
 
 ### Uninstall (ဖျက်ချင်ရင်)
 
@@ -570,7 +570,7 @@ v1.0.x သုံးနေသူတွေကတော့ notification မရပ�
 |---|---|---|
 | **အင်တာနက် ချိတ်မရပါ** | Internet မရှိ | WiFi / data စစ်ပါ |
 | **အင်တာနက် နှေးလွန်းပါတယ်** | Internet နှေး | ခဏနေ ပြန်စမ်းပါ၊ စာတိုတို ပြောပါ |
-| **ဒီနေရာကနေ Gemini သုံးခွင့်မရှိပါ** | Google က သင့်နိုင်ငံကို ခွင့်မပြု | Crash Flow server ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်စမ်းပါ ([အပိုင်း ၂](#s2)) |
+| **ဒီနေရာကနေ Gemini သုံးခွင့်မရှိပါ** | Google က သင့်နိုင်ငံကို ခွင့်မပြု | VPN ဖွင့်ပါ၊ ဒါမှမဟုတ် [Code](#code) နဲ့ သုံးပါ ([အပိုင်း ၂](#s2)) |
 | **API key မှားနေပါတယ်** | Key မှား / ဖျက်ခံရ | Right-click → **Setup wizard** နဲ့ key အသစ် ထည့်ပါ |
 | **သုံးနိုင်တဲ့ အကြိမ်ရေ ပြည့်သွားပြီ** | Google limit ပြည့် | နောက်ရက် ပြန်သုံးပါ၊ ဒါမှမဟုတ် [billing ဖွင့်ပါ](#s12) |
 | **Model နာမည် မှားနေပါတယ်** | Settings မှာ model နာမည် မှား | Speech model ကို `gemini-3.5-transcribe` ပြန်ထားပါ |
@@ -670,7 +670,7 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 - 📝 Log ဖိုင်ထဲမှာ **ပြောတဲ့စာကို မသိမ်းပါဘူး**။
 - 🕘 **မကြာခင်က စာများ** စာရင်းကို memory ထဲမှာပဲ ထားပြီး app ပိတ်ရင် ပျောက်ပါတယ်။ Dashboard အတွက် **ဂဏန်းတွေ** (ရက်စွဲ၊ စာလုံးအရေအတွက်၊ ပြောတဲ့ စက္ကန့်) ကိုပဲ `stats.json` မှာ သိမ်းပါတယ်။
 - 🔄 Update ရှိမရှိ စစ်ဖို့ တစ်ရက်တစ်ခါ GitHub ကို နောက်ဆုံး version နံပါတ် မေးပါတယ် (သင့်အသံ၊ စာ၊ key မပို့ပါ)။ Settings မှာ ပိတ်လို့ရပါတယ်။
-- 🔓 Code အားလုံးကို [GitHub](https://github.com/ThecrashO/voicepak) မှာ ဘယ်သူမဆို စစ်ကြည့်လို့ရပါတယ်။
+- 🔓 Code အားလုံးကို [GitHub](https://github.com/ThecrashO/crash-flow) မှာ ဘယ်သူမဆို စစ်ကြည့်လို့ရပါတယ်။
 
 ---
 
@@ -680,7 +680,7 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 
 ဒီလမ်းညွှန်မှာ အဖြေမတွေ့ရင်:
 
-1. Tray icon → Right-click → **ပြဿနာတင်ပြရန်** (သို့မဟုတ် 👉 [ဒီမှာ နှိပ်ပါ](https://github.com/ThecrashO/voicepak/issues/new/choose))
+1. Tray icon → Right-click → **ပြဿနာတင်ပြရန်** (သို့မဟုတ် 👉 [ဒီမှာ နှိပ်ပါ](https://github.com/ThecrashO/crash-flow/issues/new/choose))
 2. **🐞 ပြဿနာ တင်ပြရန်** ကို ရွေးပြီး form ကို ဖြည့်ပါ — မြန်မာလို ရေးလို့ရပါတယ်
 3. GitHub account လိုပါတယ် (အခမဲ့ — [github.com/signup](https://github.com/signup))
 
@@ -692,7 +692,7 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 
 🔒 **API key ကို ဘယ်တော့မှ မတင်ပါနဲ့။** Screenshot / log မှာ key ပါမပါ အရင် စစ်ပါ။
 
-**အကြံဉာဏ် ပေးချင်ရင်** 👉 [💡 Feature အကြံပြုရန်](https://github.com/ThecrashO/voicepak/issues/new/choose)
+**အကြံဉာဏ် ပေးချင်ရင်** 👉 [💡 Feature အကြံပြုရန်](https://github.com/ThecrashO/crash-flow/issues/new/choose)
 
 ---
 
@@ -715,5 +715,5 @@ Paste မလုပ်ရသေးတာ ရှိရင် အရင် paste �
 ---
 
 <p align="center">
-<a href="../README.md">⬅️ README သို့ ပြန်သွားရန်</a> · <a href="https://github.com/ThecrashO/voicepak/releases/latest">⬇️ Download</a>
+<a href="../README.md">⬅️ README သို့ ပြန်သွားရန်</a> · <a href="https://github.com/ThecrashO/crash-flow/releases/latest">⬇️ Download</a>
 </p>

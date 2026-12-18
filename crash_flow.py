@@ -41,8 +41,8 @@ else:
     import platform_win as plat
 
 APP_NAME = "Crash Flow"
-APP_VERSION = "1.4.12"
-REPO_URL = "https://github.com/ThecrashO/voicepak"
+APP_VERSION = "1.4.1"
+REPO_URL = "https://github.com/ThecrashO/crash-flow"
 
 
 def _data_dir():
@@ -64,10 +64,11 @@ STATS_PATH = DATA_DIR / "stats.json"
 LOG_PATH = DATA_DIR / "crash_flow.log"
 GOOGLE_API = "https://generativelanguage.googleapis.com"
 LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
-# The Worker accepts Crash Flow Codes and relays personal Gemini keys on a separate path.
+# The owner's top-up server: people with a Crash Flow code use it instead of their own key.
+# It speaks the same paths as Google, so only the address and the login change.
 CODE_SERVER = os.environ.get("MF_SERVER", "https://crashflow.thecrasho.com")
 SAMPLE_RATE = 16000
-UPDATE_API = "https://api.github.com/repos/ThecrashO/voicepak/releases/latest"
+UPDATE_API = "https://api.github.com/repos/ThecrashO/crash-flow/releases/latest"
 MAX_RECORD_SECONDS = 300
 PASTE_KEYS = "⌘V" if IS_MAC else "Ctrl+V"
 UI_FONT = "Helvetica Neue" if IS_MAC else "Segoe UI"
@@ -175,11 +176,7 @@ def has_credentials(cfg):
 
 
 def api_base(cfg):
-    if using_code(cfg):
-        return CODE_SERVER.rstrip("/")
-    if CODE_SERVER:
-        return CODE_SERVER.rstrip("/") + "/mf/key"
-    return GOOGLE_API
+    return CODE_SERVER.rstrip("/") if using_code(cfg) else GOOGLE_API
 
 
 def api_headers(cfg):
@@ -345,7 +342,7 @@ def transcribe_interactions(cfg, wav_bytes):
     }
     resp = requests.post(
         api_base(cfg) + "/v1beta/interactions",
-        json=body, headers=api_headers(cfg), allow_redirects=False, timeout=60,
+        json=body, headers=api_headers(cfg), timeout=60,
     )
     if resp.status_code != 200:
         raise RuntimeError(f"Gemini API error {resp.status_code}: {resp.text[:300]}")
@@ -397,7 +394,7 @@ class LiveTranscriber:
         }}
         try:
             headers = [f"{k}: {v}" for k, v in api_headers(self.cfg).items()]
-            self.ws = websocket.create_connection(live_url(self.cfg), timeout=10, header=headers, redirect_limit=0)
+            self.ws = websocket.create_connection(live_url(self.cfg), timeout=10, header=headers)
             self.ws.send(json.dumps(setup))
             reply = self.ws.recv()
             if "setupComplete" not in str(reply):
@@ -481,7 +478,7 @@ def generate(cfg, model, parts, system=None, generation_config=None, timeout=60)
         body["systemInstruction"] = {"parts": [{"text": system}]}
     if generation_config:
         body["generationConfig"] = generation_config
-    resp = requests.post(url, json=body, headers=api_headers(cfg), allow_redirects=False, timeout=timeout)
+    resp = requests.post(url, json=body, headers=api_headers(cfg), timeout=timeout)
     if resp.status_code != 200:
         raise RuntimeError(f"Gemini API error {resp.status_code}: {resp.text[:300]}")
     data = resp.json()
@@ -710,8 +707,6 @@ def friendly_error(err):
         return "ဒီ Code ကို ပိတ်ထားပါတယ်"
     if "mf_code_invalid" in msg:
         return "Code မှားနေပါတယ် - Settings မှာစစ်ပါ"
-    if "mf_not_found" in msg:
-        return "Crash Flow server မှာ ဒီ API လမ်းကြောင်း မရသေးပါ"
     if "mf_" in msg:  # model not allowed, bad audio and so on
         return "ဒီ setting ကို Code နဲ့ သုံးလို့မရပါ - Log ကိုကြည့်ပါ"
     if "location is not supported" in msg:
@@ -728,9 +723,8 @@ def friendly_error(err):
 def check_api_key(api_key):
     """Returns None if the key works from here, else a Burmese explanation."""
     try:
-        cfg = {"api_key": api_key}
-        resp = requests.get(api_base(cfg) + "/v1beta/models",
-                            headers=api_headers(cfg), allow_redirects=False, timeout=20)
+        resp = requests.get("https://generativelanguage.googleapis.com/v1beta/models",
+                            headers={"x-goog-api-key": api_key}, timeout=20)
     except requests.RequestException as e:
         return friendly_error(e)
     if resp.status_code == 200:
@@ -739,9 +733,11 @@ def check_api_key(api_key):
     return friendly_error(RuntimeError(f"Gemini API error {resp.status_code}: {resp.text[:300]}"))
 
 
-def paste_text(text, keep=True):
+def paste_text(text, target, keep=True):
     """Paste via the clipboard (reliable for Myanmar script). With keep=False the old
     clipboard is restored afterwards; otherwise the text stays there for Ctrl+V / ⌘V."""
+    if not target or plat.foreground_window() != target:
+        return False
     previous = None
     if not keep:
         try:
@@ -750,10 +746,17 @@ def paste_text(text, keep=True):
             pass
     plat.copy_text(text)
     time.sleep(0.05)
-    plat.send_paste()
-    if previous is not None:
-        time.sleep(0.3)
-        plat.copy_text(previous)
+    sent = False
+    try:
+        if plat.foreground_window() == target:
+            plat.send_paste()
+            sent = True
+        return sent
+    finally:
+        if previous is not None:
+            if sent:
+                time.sleep(0.3)
+            plat.copy_text(previous)
 
 
 autostart_enabled = plat.autostart_enabled
@@ -1105,11 +1108,6 @@ class SettingsWindow:
         self.keep_clip = tk.BooleanVar(value=cfg["keep_in_clipboard"])
         self.live = tk.BooleanVar(value=cfg["live"])
         self.autostart = tk.BooleanVar(value=autostart_enabled())
-        self.capture_token = None
-        self.capture_timer = None
-        self.capture_button = None
-        self.stop_focused_capture = None
-        self.win.bind("<Destroy>", self.on_destroy, add="+")
 
         rows = [
             ("Gemini API key", ttk.Entry(frm, textvariable=self.vars["api_key"], show="•", width=44)),
@@ -1122,8 +1120,8 @@ class SettingsWindow:
             rows += [("Crash Flow Code (key အစား)", ttk.Entry(frm, textvariable=self.vars["pro_code"], width=44)),
                      ("", buy_row)]
         rows += [
-            ("Hotkey (ဖိထားပြီးပြောရန်)", self.hotkey_row(frm, "hotkey")),
-            ("English ဘာသာပြန် hotkey", self.hotkey_row(frm, "translate_hotkey")),
+            ("Hotkey (ဖိထားပြီးပြောရန်)", ttk.Entry(frm, textvariable=self.vars["hotkey"], width=44)),
+            ("English ဘာသာပြန် hotkey", ttk.Entry(frm, textvariable=self.vars["translate_hotkey"], width=44)),
             ("Speech model", ttk.Combobox(frm, textvariable=self.vars["model"], width=42,
                                           values=["gemini-3.5-transcribe", "gemini-3.6-flash", "gemini-3.1-pro-preview"])),
             ("AI စာပြင် model", ttk.Combobox(frm, textvariable=self.vars["text_model"], width=42,
@@ -1165,60 +1163,6 @@ class SettingsWindow:
         self.win.geometry(f"+{(sw - self.win.winfo_width()) // 2}+{(sh - self.win.winfo_height()) // 3}")
         self.win.focus_force()
 
-    def hotkey_row(self, parent, field):
-        row = ttk.Frame(parent)
-        ttk.Entry(row, textvariable=self.vars[field], width=25).pack(side="left", fill="x", expand=True)
-        button = ttk.Button(row, text="Key နှိပ်ရွေးမယ်")
-        button.configure(command=lambda: self.capture_hotkey(field, button))
-        button.pack(side="right", padx=(6, 0))
-        button.bind("<FocusOut>", lambda _event: self.stop_capture() if self.capture_button is button else None)
-        return row
-
-    def capture_hotkey(self, field, button):
-        if self.capture_button is button:
-            self.stop_capture()
-            return
-        self.stop_capture()
-        token = self.capture_token = object()
-        self.capture_button = button
-        button.focus_set()
-        button.configure(text="Key ဖိပြီး လွှတ်ပါ")
-        def on_capture(name):
-            self.app.ui.put(("call", lambda: self.finish_capture(token, field, name)))
-
-        self.app.hotkeys.capture = on_capture
-        self.capture_timer = self.win.after(10000, self.stop_capture)
-        if IS_MAC:
-            self.stop_focused_capture = plat.monitor_focused_hotkey(on_capture)
-            self.app.bind_hotkey()
-
-    def finish_capture(self, token, field, name):
-        if token is not self.capture_token:
-            return
-        if name is not None and not plat.valid_hotkey(name):
-            return
-        if name is not None:
-            self.vars[field].set(name)
-        self.stop_capture()
-
-    def stop_capture(self):
-        if self.capture_token is None:
-            return
-        self.capture_token = None
-        self.app.hotkeys.capture = None
-        if self.stop_focused_capture is not None:
-            self.stop_focused_capture()
-            self.stop_focused_capture = None
-        self.win.after_cancel(self.capture_timer)
-        self.capture_timer = None
-        if self.capture_button.winfo_exists():
-            self.capture_button.configure(text="Key နှိပ်ရွေးမယ်")
-        self.capture_button = None
-
-    def on_destroy(self, event):
-        if event.widget is self.win:
-            self.stop_capture()
-
     def show_balance(self, code):
         self.balance.config(text="လက်ကျန် စစ်နေတယ်...")
 
@@ -1249,11 +1193,7 @@ class SettingsWindow:
             if not plat.valid_hotkey(key):
                 tk.messagebox.showerror(APP_NAME, f"Hotkey '{key}' ကို မသိပါ။", parent=self.win)
                 return
-        hotkey = cfg["hotkey"].lower()
-        translate_hotkey = cfg["translate_hotkey"].lower()
-        same_key = (plat.KEY_NAMES[hotkey] == plat.KEY_NAMES.get(translate_hotkey)
-                    if IS_MAC else hotkey == translate_hotkey)
-        if same_key:
+        if cfg["hotkey"].lower() == cfg["translate_hotkey"].lower():
             tk.messagebox.showerror(APP_NAME, "Hotkey နှစ်ခု မတူရပါ။", parent=self.win)
             return
         try:
@@ -1484,8 +1424,8 @@ class SetupWizard:
                   "② \"Create API key\" ကိုနှိပ်ပြီး key ကို Copy ကူးပါ\n"
                   "③ ဒီအောက်က အကွက်ထဲ Paste လုပ်ပြီး \"စစ်ဆေးမယ်\" နှိပ်ပါ")
         if CODE_SERVER:
-            self.para("Gemini key ရှိပြီးသားဆို Crash Flow ထဲမှာ VPN မလိုဘဲ သုံးနိုင်ပါတယ်။ "
-                      "Key သို့မဟုတ် Crash Flow Code ကို အောက်မှာ ထည့်ပါ။", foreground="#6b7280")
+            self.para("Key မယူချင်ရင် Crash Flow Code နဲ့ သုံးပါ (VPN မလို)။ ဝယ်ထားတဲ့ Code ကို "
+                      "အောက်က အကွက်ထဲ ထည့်လို့ရပါတယ်။", foreground="#6b7280")
             codes = ttk.Frame(self.body)
             codes.pack(anchor="w", pady=(4, 0))
             self.trial_btn = ttk.Button(codes, text="🎁  အခမဲ့ ၅ မိနစ် စမ်းမယ်", command=self.get_trial)
@@ -1648,23 +1588,15 @@ class App:
         self.mode = "dictate"      # or "translate"
         self.locked = False        # hands-free after a double tap
         self.held = False          # hotkey physically down (to skip auto-repeat)
-        self.mac_press_token = None
         self.ignore_release = False
         self.last_tap = None       # (mode, time) of a short tap, to detect double taps
         self.session = 0
+        self.target_window = None
         self.started_at = 0.0
         self.lock = threading.RLock()
         self.latest = None         # (tag, url) of a newer release
         self.ui = queue.Queue()
-        if IS_MAC:
-            # Keep microphone and UI work out of the macOS keyboard event tap.
-            self.hotkeys = plat.HotkeyListener(
-                lambda mode: self.ui.put(("hotkey", self.on_press, (mode,))),
-                lambda mode: self.ui.put(("hotkey", self.on_release, (mode,))),
-                lambda: self.ui.put(("hotkey", self.on_other_key, ())),
-            )
-        else:
-            self.hotkeys = plat.HotkeyListener(self.on_press, self.on_release, self.on_other_key)
+        self.hotkeys = plat.HotkeyListener(self.on_press, self.on_release, self.on_other_key)
         self.settings = None
         self.wizard = None
         self.words = None
@@ -1749,8 +1681,9 @@ class App:
             threading.Thread(target=plat.beep, args=(freq, ms), daemon=True).start()
 
     def toggle_enabled(self, *_):
-        self.enabled = not self.enabled
         with self.lock:
+            self.enabled = not self.enabled
+            self.session += 1
             if not self.enabled and self.recording:
                 self.recording = self.locked = False
                 self.recorder.stop()
@@ -1814,10 +1747,6 @@ class App:
             if self.held or not self.enabled:
                 return  # auto-repeat while held
             self.held = True
-            if IS_MAC:
-                token = self.mac_press_token = object()
-                key = self.cfg["hotkey" if mode == "dictate" else "translate_hotkey"]
-                self.root.after(150, self.check_mac_hotkey_release, token, mode, key)
             if self.recording:
                 if self.locked:  # tap while hands-free: stop
                     self.ignore_release = True
@@ -1826,6 +1755,7 @@ class App:
             if not has_credentials(self.cfg):
                 self.ui.put(("wizard",))
                 return
+            target_window = plat.foreground_window()
             live = None
             if self.cfg["live"]:
                 live = LiveTranscriber(self.cfg, lambda text: self.show_live(live, text))
@@ -1841,25 +1771,15 @@ class App:
             self.recording, self.mode, self.locked = True, mode, False
             self.started_at = time.time()
             self.session += 1
+            self.target_window = target_window
             timer = threading.Timer(MAX_RECORD_SECONDS, self.time_limit, args=(self.session,))
             timer.daemon = True
             timer.start()
             self.beep(880, 70)
             self.set_state("recording")
 
-    def check_mac_hotkey_release(self, token, mode, key):
-        with self.lock:
-            if token is not self.mac_press_token or not self.held:
-                return
-            if plat.hotkey_is_down(key):
-                self.root.after(100, self.check_mac_hotkey_release, token, mode, key)
-                return
-            log.info("Recovered missing macOS hotkey release (%s)", mode)
-            self.on_release(mode)
-
     def on_release(self, mode):
         with self.lock:
-            self.mac_press_token = None
             self.held = False
             if self.ignore_release:
                 self.ignore_release = False
@@ -1896,7 +1816,9 @@ class App:
             self.set_state("idle")
             return
         self.set_state("transcribing")
-        threading.Thread(target=self.process, args=(audio, self.mode, live), daemon=True).start()
+        threading.Thread(target=self.process,
+                         args=(audio, self.mode, live, self.session, self.target_window),
+                         daemon=True).start()
 
     def transcribe(self, audio, live):
         if live:
@@ -1906,16 +1828,16 @@ class App:
                 log.warning("Live transcription failed, sending the recording instead: %s", e)
         return transcribe(self.cfg, to_wav_bytes(audio))
 
-    def process(self, audio, mode, live=None):
-        t0 = time.time()
+    def process(self, audio, mode, live, session, target):
         try:
             text = self.transcribe(audio, live)
         except Exception as e:
             log.error("%s", e)
-            self.beep(300, 250)
-            self.set_state("idle", friendly_error(e))
+            with self.lock:
+                if self.enabled and session == self.session:
+                    self.beep(300, 250)
+                    self.set_state("idle", friendly_error(e))
             return
-        heard = time.time() - t0
         note = None
         snippet = find_snippet(self.cfg, text) if text else None
         if snippet:
@@ -1929,24 +1851,32 @@ class App:
                     note = "ဘာသာပြန်လို့မရလို့ မြန်မာလိုပဲ ထည့်ထားပါတယ်"
         if text and not snippet and mode == "dictate":
             text = fix_words(self.cfg, text)
-        if text:
-            # Never log the text itself: it can be private.
-            log.info("Typed %d characters (%s%s) after %.1fs + %.1fs", len(text), mode,
-                     ", live" if live else "", heard, time.time() - t0 - heard)
-            paste_text(text, keep=self.cfg["keep_in_clipboard"])
-            self.stats.add(len(text), len(audio) / SAMPLE_RATE)
-            self.history.append((datetime.now(), text))
-            self.update_menu()
+        self.deliver_result(text, note, len(audio), session, target)
         if using_code(self.cfg):
             self.refresh_balance()
-        if not self.enabled:
-            self.set_state("off")
-        elif note:
-            self.set_state("idle", note)
-        elif text and self.cfg["keep_in_clipboard"]:
-            self.set_state("done", f"Copy ကူးထားပြီး — {PASTE_KEYS} နဲ့လည်း ထည့်လို့ရ")
-        else:
-            self.set_state("done" if text else "idle")
+
+    def deliver_result(self, text, note, samples, session, target):
+        with self.lock:
+            current = self.enabled and session == self.session
+            if text:
+                self.history.append((datetime.now(), text))
+                self.update_menu()
+            if not current:
+                return
+            if text:
+                keep = self.cfg["keep_in_clipboard"]
+                try:
+                    pasted = paste_text(text, target, keep=keep)
+                except Exception:
+                    log.warning("Automatic paste failed; transcript kept in recent history")
+                    pasted = False
+                if not pasted:
+                    self.set_state("done", "အလိုအလျောက် မထည့်ပါ။ Tray → မကြာခင်က စာ (Copy)")
+                    return
+                self.stats.add(len(text), samples / SAMPLE_RATE)
+                if keep and not note:
+                    note = f"Copy ကူးထားပြီး — {PASTE_KEYS} နဲ့လည်း ထည့်လို့ရ"
+            self.set_state("done" if text else "idle", note)
 
     # --- updates
 
@@ -1978,11 +1908,6 @@ class App:
                 msg = self.ui.get_nowait()
                 if msg[0] == "call":
                     msg[1]()
-                elif msg[0] == "hotkey":
-                    try:
-                        msg[1](*msg[2])
-                    except Exception:
-                        log.exception("Mac hotkey handler failed")
                 elif msg[0] == "indicator":
                     self.indicator.set_state(msg[1], msg[2], **msg[3])
                 elif msg[0] == "live":
@@ -2042,17 +1967,9 @@ class App:
             self.tray.stop()
         self.ui.put(("quit",))
 
-    def check_mac_listener(self):
-        try:
-            self.hotkeys.ensure_listening()
-        except Exception:
-            log.exception("Mac hotkey listener recovery failed")
-        self.root.after(1000, self.check_mac_listener)
-
     def run(self):
         self.bind_hotkey()
         if IS_MAC:
-            self.root.after(1000, self.check_mac_listener)
             # Tk already runs the Cocoa event loop on the main thread; the menu-bar icon
             # joins it, shown from this (main) thread rather than pystray's setup thread.
             plat.hide_dock_icon()

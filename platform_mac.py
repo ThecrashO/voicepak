@@ -7,7 +7,6 @@ thread, like the Windows `keyboard` hook does."""
 
 import fcntl
 import io
-import logging
 import math
 import plistlib
 import subprocess
@@ -135,81 +134,9 @@ KEY_NAMES = {
 }
 KEY_NAMES.update({f"f{n}": getattr(pkb.Key, f"f{n}") for n in range(1, 21) if hasattr(pkb.Key, f"f{n}")})
 
-# The side-specific NX_DEVICE*KEYMASK flags from Apple's IOLLEvent.h.
-MODIFIER_SIDE_FLAGS = {
-    pkb.Key.ctrl_l: 0x0001,
-    pkb.Key.shift_r: 0x0004,
-    pkb.Key.cmd_l: 0x0008,
-    pkb.Key.cmd_r: 0x0010,
-    pkb.Key.alt_l: 0x0020,
-    pkb.Key.alt_r: 0x0040,
-    pkb.Key.ctrl_r: 0x2000,
-}
-
 
 def valid_hotkey(name):
     return name.strip().lower() in KEY_NAMES
-
-
-def monitor_focused_hotkey(on_capture):
-    """Capture a key in the foreground app, even if the global event tap is unavailable."""
-    names = {}
-    for name, key in KEY_NAMES.items():
-        names.setdefault(key.value.vk, name)
-    modifiers_down = set()
-
-    def handle(event):
-        code = event.keyCode()
-        if code == pkb.Key.esc.value.vk:
-            on_capture(None)
-            return None
-        name = names.get(code)
-        if name is None:
-            return event
-        if event.type() == AppKit.NSEventTypeFlagsChanged:
-            if code not in modifiers_down:
-                modifiers_down.add(code)
-                return None
-            modifiers_down.remove(code)
-        on_capture(name)
-        return None
-
-    mask = AppKit.NSEventMaskKeyUp | AppKit.NSEventMaskFlagsChanged
-    monitor = AppKit.NSEvent.addLocalMonitorForEventsMatchingMask_handler_(mask, handle)
-    return lambda: AppKit.NSEvent.removeMonitor_(monitor) if monitor is not None else None
-
-
-def hotkey_is_down(name):
-    key = KEY_NAMES.get(name.strip().lower())
-    if key is None:
-        return False
-    session = Quartz.kCGEventSourceStateCombinedSessionState
-    if Quartz.CGEventSourceKeyState(session, key.value.vk):
-        return True
-    # A held modifier can be reported in the event flags even when its keycode
-    # reads as up. Check its side so Left Option won't keep Right Option held.
-    side_flag = MODIFIER_SIDE_FLAGS.get(key)
-    return bool(side_flag and Quartz.CGEventSourceFlagsState(session) & side_flag)
-
-
-class MacKeyboardListener(pkb.Listener):
-    """Recover the keyboard event tap after a macOS callback timeout."""
-
-    def _create_event_tap(self):
-        self._event_tap = super()._create_event_tap()
-        if self._event_tap is None:
-            logging.getLogger("Crash Flow").warning("macOS keyboard event tap could not start")
-        return self._event_tap
-
-    def _handler(self, proxy, event_type, event, refcon):
-        if event_type == Quartz.kCGEventTapDisabledByTimeout:
-            if self._event_tap is not None and Quartz.CGPreflightListenEventAccess():
-                Quartz.CGEventTapEnable(self._event_tap, True)
-                logging.getLogger("Crash Flow").info("Re-enabled macOS keyboard event tap after timeout")
-            return event
-        if event_type == Quartz.kCGEventTapDisabledByUserInput:
-            return event
-        return super()._handler(proxy, event_type, event, refcon)
 
 
 class HotkeyListener:
@@ -221,28 +148,16 @@ class HotkeyListener:
         self.on_press, self.on_release, self.on_other = on_press, on_release, on_other
         self.keys = {}
         self.listener = None
-        self.capture = None
 
     def bind(self, hotkeys):
         """hotkeys: [(mode, name)]."""
-        self.keys = {KEY_NAMES[name.strip().lower()]: mode for mode, name in hotkeys if name and valid_hotkey(name)}
-        self.ensure_listening()
-
-    def ensure_listening(self):
-        """Restore a stopped listener or disabled event tap between holds."""
-        if self.listener is None or not self.listener.is_alive():
-            self.listener = MacKeyboardListener(on_press=self._press, on_release=self._release)
+        self.keys = {KEY_NAMES[name.lower()]: mode for mode, name in hotkeys if name and valid_hotkey(name)}
+        if self.listener is None:
+            self.listener = pkb.Listener(on_press=self._press, on_release=self._release)
             self.listener.daemon = True
             self.listener.start()
-            return
-        tap = getattr(self.listener, "_event_tap", None)
-        if tap is not None and not Quartz.CGEventTapIsEnabled(tap) and Quartz.CGPreflightListenEventAccess():
-            Quartz.CGEventTapEnable(tap, True)
-            logging.getLogger("Crash Flow").info("Restored disabled macOS hotkey listener")
 
     def _press(self, key):
-        if self.capture is not None:
-            return
         mode = self.keys.get(key)
         if mode:
             self.on_press(mode)
@@ -250,15 +165,6 @@ class HotkeyListener:
             self.on_other()
 
     def _release(self, key):
-        capture = self.capture
-        if capture is not None:
-            if key == pkb.Key.esc:
-                capture(None)
-            else:
-                name = next((name for name, mapped in KEY_NAMES.items() if mapped == key), None)
-                if name:
-                    capture(name)
-            return
         mode = self.keys.get(key)
         if mode:
             self.on_release(mode)
@@ -270,6 +176,9 @@ class HotkeyListener:
 
 # ---------------------------------------------------------------- clipboard and paste
 
+_controller = pkb.Controller()
+
+
 def copy_text(text):
     board = AppKit.NSPasteboard.generalPasteboard()
     board.clearContents()
@@ -280,17 +189,18 @@ def clipboard_text():
     return AppKit.NSPasteboard.generalPasteboard().stringForType_(AppKit.NSPasteboardTypeString)
 
 
+def foreground_window():
+    options = Quartz.kCGWindowListOptionOnScreenOnly | Quartz.kCGWindowListExcludeDesktopElements
+    for window in Quartz.CGWindowListCopyWindowInfo(options, Quartz.kCGNullWindowID) or ():
+        if window.get(Quartz.kCGWindowLayer) == 0:
+            return (window[Quartz.kCGWindowOwnerPID], window[Quartz.kCGWindowNumber])
+    return None
+
+
 def send_paste():
-    if not Quartz.CGPreflightPostEventAccess():
-        logging.getLogger("Crash Flow").warning("macOS denied automatic paste; the transcript was copied to the clipboard")
-        return
-    # Post Command-V directly so typing a literal "v" does not depend on
-    # the active input source (for example, a Burmese keyboard layout).
-    v_keycode = 0x09  # kVK_ANSI_V
-    for pressed in (True, False):
-        event = Quartz.CGEventCreateKeyboardEvent(None, v_keycode, pressed)
-        Quartz.CGEventSetFlags(event, Quartz.kCGEventFlagMaskCommand)
-        Quartz.CGEventPost(Quartz.kCGSessionEventTap, event)
+    with _controller.pressed(pkb.Key.cmd):
+        _controller.press("v")
+        _controller.release("v")
 
 
 # ---------------------------------------------------------------- beeps
