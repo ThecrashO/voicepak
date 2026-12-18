@@ -18,7 +18,7 @@ const now = new Date().toISOString();
 async function database(t) {
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: true, script: "export default { fetch: () => new Response() }",
-    d1Databases: { DB: "crash-flow-test" },
+    d1Databases: { DB: "myanmar-flow-test" },
   }));
   t.after(() => mf.dispose());
   const DB = await mf.getD1Database("DB");

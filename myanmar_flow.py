@@ -1,4 +1,4 @@
-"""Crash Flow - hold a hotkey, speak Burmese, release, and the text is pasted
+"""Myanmar Flow - hold a hotkey, speak Burmese, release, and the text is pasted
 into whatever app has focus. Runs in the system tray (menu bar on macOS); uses
 Google Gemini for transcription. Platform-specific parts live in platform_win.py
 and platform_mac.py."""
@@ -40,15 +40,15 @@ if IS_MAC:
 else:
     import platform_win as plat
 
-APP_NAME = "Crash Flow"
+APP_NAME = "Myanmar Flow"
 APP_VERSION = "1.4.1"
-REPO_URL = "https://github.com/ThecrashO/crash-flow"
+REPO_URL = "https://github.com/ThecrashO/voicepak"
 
 
 def _data_dir():
-    """The settings folder. The app was called Myanmar Flow until 1.4: its folder is moved over."""
+    """Migrate existing settings once without overwriting a Myanmar Flow profile."""
     base = Path.home() / "Library" / "Application Support" if IS_MAC else Path(os.environ.get("APPDATA", Path.home()))
-    new, old = base / "CrashFlow", base / "MyanmarFlow"
+    new, old = base / "MyanmarFlow", base / "CrashFlow"
     if not new.exists() and old.exists():
         try:
             old.rename(new)
@@ -61,14 +61,14 @@ DATA_DIR = _data_dir()
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 CONFIG_PATH = DATA_DIR / "config.json"
 STATS_PATH = DATA_DIR / "stats.json"
-LOG_PATH = DATA_DIR / "crash_flow.log"
+LOG_PATH = DATA_DIR / "myanmar_flow.log"
 GOOGLE_API = "https://generativelanguage.googleapis.com"
 LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
-# The owner's top-up server: people with a Crash Flow code use it instead of their own key.
+# The owner's top-up server: people with a Myanmar Flow code use it instead of their own key.
 # It speaks the same paths as Google, so only the address and the login change.
-CODE_SERVER = os.environ.get("MF_SERVER", "https://crashflow.thecrasho.com")
+CODE_SERVER = os.environ.get("MF_SERVER", "https://voicepak.thecrasho.com")
 SAMPLE_RATE = 16000
-UPDATE_API = "https://api.github.com/repos/ThecrashO/crash-flow/releases/latest"
+UPDATE_API = "https://api.github.com/repos/ThecrashO/voicepak/releases/latest"
 MAX_RECORD_SECONDS = 300
 PASTE_KEYS = "⌘V" if IS_MAC else "Ctrl+V"
 UI_FONT = "Helvetica Neue" if IS_MAC else "Segoe UI"
@@ -794,7 +794,7 @@ HAS_RAQM = features.check("raqm")  # complex-script shaping, needed to draw Burm
 CAN_SHAPE = HAS_RAQM or hasattr(plat, "render_text")
 SUPERSAMPLE = 3
 BARS = 21
-# Crash Flow look: a navy glass pill with a cyan-to-violet edge and glow.
+# Myanmar Flow look: a navy glass pill with a cyan-to-violet edge and glow.
 PILL_BG = (13, 15, 30)
 PILL_BORDER = (52, 56, 92)
 CYAN = (34, 211, 238)
@@ -1117,7 +1117,7 @@ class SettingsWindow:
             self.balance = ttk.Label(buy_row, text="", foreground="#6b7280")
             self.balance.pack(side="left")
             ttk.Button(buy_row, text="💳 မိနစ် ဝယ်မယ်", command=app.open_buy).pack(side="right")
-            rows += [("Crash Flow Code (key အစား)", ttk.Entry(frm, textvariable=self.vars["pro_code"], width=44)),
+            rows += [("Myanmar Flow Code (key အစား)", ttk.Entry(frm, textvariable=self.vars["pro_code"], width=44)),
                      ("", buy_row)]
         rows += [
             ("Hotkey (ဖိထားပြီးပြောရန်)", ttk.Entry(frm, textvariable=self.vars["hotkey"], width=44)),
@@ -1212,7 +1212,7 @@ SNIPPET_EXAMPLE = ("# ဥပမာ (ရှေ့က # ကိုဖျက်ရ�
                    "# ငါ့ဖုန်း => 09 123 456 789\n"
                    "# ဘဏ်အကောင့် => KBZ 1234 5678 9012\\nAung Aung\n")
 FIX_EXAMPLE = ("# ဥပမာ - AI က အမြဲ မှားရေးတဲ့ စာလုံး => မှန်တဲ့ စာလုံး\n"
-               "# မြန်မာဖလိုး => Crash Flow\n")
+               "# မြန်မာဖလိုး => Myanmar Flow\n")
 
 
 class WordsWindow:
@@ -1417,14 +1417,14 @@ class SetupWizard:
 
     def step_key(self):
         self.clear(1)
-        self.title("Crash Flow မှ ကြိုဆိုပါတယ် 👋")
+        self.title("Myanmar Flow မှ ကြိုဆိုပါတယ် 👋")
         self.para("မြန်မာလို ပြောလိုက်တာကို စာအဖြစ် ချက်ချင်းရိုက်ပေးဖို့ Google Gemini API key တစ်ခု လိုပါတယ်။ "
                   "အခမဲ့ ယူလို့ရပါတယ်။")
         self.para("① အောက်က ခလုတ်ကိုနှိပ်ပြီး Google account နဲ့ ဝင်ပါ\n"
                   "② \"Create API key\" ကိုနှိပ်ပြီး key ကို Copy ကူးပါ\n"
                   "③ ဒီအောက်က အကွက်ထဲ Paste လုပ်ပြီး \"စစ်ဆေးမယ်\" နှိပ်ပါ")
         if CODE_SERVER:
-            self.para("Key မယူချင်ရင် Crash Flow Code နဲ့ သုံးပါ (VPN မလို)။ ဝယ်ထားတဲ့ Code ကို "
+            self.para("Key မယူချင်ရင် Myanmar Flow Code နဲ့ သုံးပါ (VPN မလို)။ ဝယ်ထားတဲ့ Code ကို "
                       "အောက်က အကွက်ထဲ ထည့်လို့ရပါတယ်။", foreground="#6b7280")
             codes = ttk.Frame(self.body)
             codes.pack(anchor="w", pady=(4, 0))
@@ -1596,7 +1596,15 @@ class App:
         self.lock = threading.RLock()
         self.latest = None         # (tag, url) of a newer release
         self.ui = queue.Queue()
-        self.hotkeys = plat.HotkeyListener(self.on_press, self.on_release, self.on_other_key)
+        if IS_MAC:
+            # Keep microphone and UI work out of the macOS keyboard event tap.
+            self.hotkeys = plat.HotkeyListener(
+                lambda mode: self.ui.put(("hotkey", self.on_press, (mode,))),
+                lambda mode: self.ui.put(("hotkey", self.on_release, (mode,))),
+                lambda: self.ui.put(("hotkey", self.on_other_key, ())),
+            )
+        else:
+            self.hotkeys = plat.HotkeyListener(self.on_press, self.on_release, self.on_other_key)
         self.settings = None
         self.wizard = None
         self.words = None
@@ -1604,7 +1612,7 @@ class App:
         self.live = None           # LiveTranscriber of the current recording
         self.stats = Stats()
         self.history = deque(maxlen=20)  # (datetime, text), memory only
-        self.balance = None        # seconds left on the Crash Flow code, if one is used
+        self.balance = None        # seconds left on the Myanmar Flow code, if one is used
         self.low_warned = False
 
         self.root = tk.Tk()
@@ -1747,6 +1755,12 @@ class App:
             if self.held or not self.enabled:
                 return  # auto-repeat while held
             self.held = True
+            if IS_MAC:
+                self.ignore_release = False
+                self.hotkeys.pending[mode] = None
+                token = self.mac_press_token = object()
+                key = self.cfg["hotkey" if mode == "dictate" else "translate_hotkey"]
+                self.root.after(150, self.check_mac_hotkey_release, token, mode, key)
             if self.recording:
                 if self.locked:  # tap while hands-free: stop
                     self.ignore_release = True
@@ -1778,8 +1792,19 @@ class App:
             self.beep(880, 70)
             self.set_state("recording")
 
+    def check_mac_hotkey_release(self, token, mode, key):
+        with self.lock:
+            if token is not self.mac_press_token or not self.held:
+                return
+            if plat.hotkey_is_down(key):
+                self.root.after(100, self.check_mac_hotkey_release, token, mode, key)
+                return
+            log.info("Recovered missing macOS hotkey release (%s)", mode)
+            self.on_release(mode)
+
     def on_release(self, mode):
         with self.lock:
+            self.mac_press_token = None
             self.held = False
             if self.ignore_release:
                 self.ignore_release = False
@@ -1908,6 +1933,8 @@ class App:
                 msg = self.ui.get_nowait()
                 if msg[0] == "call":
                     msg[1]()
+                elif msg[0] == "hotkey":
+                    msg[1](*msg[2])
                 elif msg[0] == "indicator":
                     self.indicator.set_state(msg[1], msg[2], **msg[3])
                 elif msg[0] == "live":
@@ -1967,9 +1994,31 @@ class App:
             self.tray.stop()
         self.ui.put(("quit",))
 
+    def check_mac_press(self):
+        try:
+            mode = self.hotkeys.missed_press(time.monotonic(), self.held or not self.enabled)
+            if mode:
+                log.info("Recovered missing macOS hotkey press (%s)", mode)
+                self.on_press(mode)
+        except Exception:
+            log.exception("Mac hotkey press recovery failed")
+            self.root.after(1000, self.check_mac_press)
+            return
+        self.root.after(50, self.check_mac_press)
+
+    def check_mac_listener(self):
+        try:
+            self.hotkeys.ensure_listening()
+        except Exception:
+            log.exception("Mac hotkey listener recovery failed")
+        self.root.after(1000, self.check_mac_listener)
+
     def run(self):
         self.bind_hotkey()
         if IS_MAC:
+            self.root.after(1000, self.check_mac_listener)
+            self.root.after(50, self.check_mac_press)
+            log.info("Mac permissions: listen=%s paste=%s", plat.Quartz.CGPreflightListenEventAccess(), plat.Quartz.CGPreflightPostEventAccess())
             # Tk already runs the Cocoa event loop on the main thread; the menu-bar icon
             # joins it, shown from this (main) thread rather than pystray's setup thread.
             plat.hide_dock_icon()
@@ -1996,7 +2045,7 @@ def main():
     import tkinter.messagebox  # noqa: F401  (used by SettingsWindow)
     if plat.already_running(DATA_DIR):
         where = "menu bar" if IS_MAC else "tray"
-        plat.alert(APP_NAME, f"Crash Flow က ဖွင့်ထားပြီးသားပါ ({where} မှာကြည့်ပါ)။")
+        plat.alert(APP_NAME, f"Myanmar Flow က ဖွင့်ထားပြီးသားပါ ({where} မှာကြည့်ပါ)။")
         return
     log.info("Starting %s %s (burmese text shaping: %s)", APP_NAME, APP_VERSION,
              "raqm" if HAS_RAQM else "macOS" if CAN_SHAPE else "none")

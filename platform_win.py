@@ -1,4 +1,4 @@
-"""Windows pieces of Crash Flow: the floating pill window, global hotkeys, paste,
+"""Windows pieces of Myanmar Flow: the floating pill window, global hotkeys, paste,
 beeps, start-with-Windows, the single-instance mutex and dialogs.
 platform_mac.py has the same functions for macOS."""
 
@@ -253,8 +253,8 @@ def beep(freq, ms):
 # ---------------------------------------------------------------- start with Windows
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-APP_KEY = "Crash Flow"
-OLD_APP_KEY = "Myanmar Flow"  # the app's name before 1.4
+APP_KEY = "Myanmar Flow"
+OLD_APP_KEY = "Crash Flow"
 
 
 def launch_command():
@@ -305,7 +305,7 @@ def move_autostart():
 # ---------------------------------------------------------------- single instance, files, dialogs
 
 def already_running(data_dir=None):
-    # The old name on purpose: an old Myanmar Flow and a new Crash Flow never run together.
+    # Keep one instance across upgrades.
     ctypes.windll.kernel32.CreateMutexW(None, False, "MyanmarFlowSingleInstance")
     return ctypes.windll.kernel32.GetLastError() == 183  # ERROR_ALREADY_EXISTS
 

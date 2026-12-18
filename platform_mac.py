@@ -1,4 +1,4 @@
-"""macOS pieces of Crash Flow: the floating pill window, global hotkeys, paste,
+"""macOS pieces of Myanmar Flow: the floating pill window, global hotkeys, paste,
 beeps, start-at-login, the single-instance lock and the permission checks.
 
 Everything that touches AppKit runs on the main thread (the Tk thread), because
@@ -8,6 +8,7 @@ thread, like the Windows `keyboard` hook does."""
 import fcntl
 import io
 import math
+import logging
 import plistlib
 import subprocess
 import sys
@@ -135,8 +136,53 @@ KEY_NAMES = {
 KEY_NAMES.update({f"f{n}": getattr(pkb.Key, f"f{n}") for n in range(1, 21) if hasattr(pkb.Key, f"f{n}")})
 
 
+# The side-specific NX_DEVICE*KEYMASK flags from Apple's IOLLEvent.h.
+MODIFIER_SIDE_FLAGS = {
+    pkb.Key.ctrl_l: 0x0001,
+    pkb.Key.shift_r: 0x0004,
+    pkb.Key.cmd_l: 0x0008,
+    pkb.Key.cmd_r: 0x0010,
+    pkb.Key.alt_l: 0x0020,
+    pkb.Key.alt_r: 0x0040,
+    pkb.Key.ctrl_r: 0x2000,
+}
+
+
 def valid_hotkey(name):
     return name.strip().lower() in KEY_NAMES
+
+
+def hotkey_is_down(name):
+    key = KEY_NAMES.get(name.strip().lower())
+    if key is None:
+        return False
+    session = Quartz.kCGEventSourceStateCombinedSessionState
+    if Quartz.CGEventSourceKeyState(session, key.value.vk):
+        return True
+    # A held modifier can be reported in the event flags even when its keycode
+    # reads as up. Check its side so Left Option won't keep Right Option held.
+    side_flag = MODIFIER_SIDE_FLAGS.get(key)
+    return bool(side_flag and Quartz.CGEventSourceFlagsState(session) & side_flag)
+
+
+class MacKeyboardListener(pkb.Listener):
+    """Recover the keyboard event tap after a macOS callback timeout."""
+
+    def _create_event_tap(self):
+        self._event_tap = super()._create_event_tap()
+        if self._event_tap is None:
+            logging.getLogger("Myanmar Flow").warning("macOS keyboard event tap could not start")
+        return self._event_tap
+
+    def _handler(self, proxy, event_type, event, refcon):
+        if event_type == Quartz.kCGEventTapDisabledByTimeout:
+            if self._event_tap is not None and Quartz.CGPreflightListenEventAccess():
+                Quartz.CGEventTapEnable(self._event_tap, True)
+                logging.getLogger("Myanmar Flow").info("Re-enabled macOS keyboard event tap after timeout")
+            return event
+        if event_type == Quartz.kCGEventTapDisabledByUserInput:
+            return event
+        return super()._handler(proxy, event_type, event, refcon)
 
 
 class HotkeyListener:
@@ -151,11 +197,42 @@ class HotkeyListener:
 
     def bind(self, hotkeys):
         """hotkeys: [(mode, name)]."""
-        self.keys = {KEY_NAMES[name.lower()]: mode for mode, name in hotkeys if name and valid_hotkey(name)}
-        if self.listener is None:
-            self.listener = pkb.Listener(on_press=self._press, on_release=self._release)
+        self.keys = {KEY_NAMES[name.strip().lower()]: mode for mode, name in hotkeys if name and valid_hotkey(name)}
+        self.watch = {mode: name for mode, name in hotkeys
+                      if name and KEY_NAMES.get(name.strip().lower()) in (pkb.Key.alt_r, pkb.Key.cmd_r)}
+        self.pending = {}
+        self.ensure_listening()
+
+    def missed_press(self, now, busy):
+        """Only recover a sustained, standalone modifier once per physical hold."""
+        for mode, name in self.watch.items():
+            if not hotkey_is_down(name):
+                self.pending.pop(mode, None)
+                continue
+            if busy:
+                self.pending[mode] = None
+                continue
+            start = self.pending.setdefault(mode, now)
+            if start is None or now - start < 0.15:
+                continue
+            self.pending[mode] = None
+            # Don't start dictation halfway through an ordinary shortcut.
+            age = Quartz.CGEventSourceSecondsSinceLastEventType(
+                Quartz.kCGEventSourceStateCombinedSessionState, Quartz.kCGEventKeyDown)
+            if age > now - start + 0.05:
+                return mode
+
+    def ensure_listening(self):
+        """Restore a stopped listener or disabled event tap between holds."""
+        if self.listener is None or not self.listener.is_alive():
+            self.listener = MacKeyboardListener(on_press=self._press, on_release=self._release)
             self.listener.daemon = True
             self.listener.start()
+            return
+        tap = getattr(self.listener, "_event_tap", None)
+        if tap is not None and not Quartz.CGEventTapIsEnabled(tap) and Quartz.CGPreflightListenEventAccess():
+            Quartz.CGEventTapEnable(tap, True)
+            logging.getLogger("Myanmar Flow").info("Restored disabled macOS hotkey listener")
 
     def _press(self, key):
         mode = self.keys.get(key)

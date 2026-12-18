@@ -1,0 +1,130 @@
+"""Check Myanmar Flow hotkeys through the macOS Quartz event tap."""
+import platform
+import queue
+import sys
+import unittest
+from threading import RLock
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+if sys.platform == "darwin":
+    import Quartz
+    import platform_mac as mac
+    from myanmar_flow import App
+
+
+@unittest.skipUnless(sys.platform == "darwin", "requires macOS")
+class MacHotkeyTest(unittest.TestCase):
+    def test_paste_posts_command_v_to_the_session(self):
+        key_down, key_up = object(), object()
+        with (
+            patch.object(Quartz, "CGPreflightPostEventAccess", return_value=True),
+            patch.object(Quartz, "CGEventCreateKeyboardEvent", side_effect=[key_down, key_up]) as create,
+            patch.object(Quartz, "CGEventSetFlags") as set_flags,
+            patch.object(Quartz, "CGEventPost") as post,
+        ):
+            mac.send_paste()
+
+        self.assertEqual([call.args for call in create.call_args_list], [(None, 0x09, True), (None, 0x09, False)])
+        self.assertEqual([call.args for call in set_flags.call_args_list],
+                         [(key_down, Quartz.kCGEventFlagMaskCommand), (key_up, Quartz.kCGEventFlagMaskCommand)])
+        self.assertEqual([call.args for call in post.call_args_list],
+                         [(Quartz.kCGSessionEventTap, key_down), (Quartz.kCGSessionEventTap, key_up)])
+
+    def test_missed_holds_and_shortcuts(self):
+        listener = mac.HotkeyListener(Mock(), Mock(), Mock())
+        pairs = [("dictate", "right option"), ("translate", "right command")]
+        with patch.object(mac, "MacKeyboardListener"):
+            listener.bind(pairs)
+        with patch.object(mac, "hotkey_is_down") as down, patch.object(
+                Quartz, "CGEventSourceSecondsSinceLastEventType", return_value=5) as age:
+            for mode, key in pairs * 50:
+                down.side_effect = lambda name: name == key
+                self.assertIsNone(listener.missed_press(0, False))
+                self.assertEqual(listener.missed_press(.2, False), mode)
+                self.assertIsNone(listener.missed_press(.5, False))
+                down.side_effect = lambda name: False
+                listener.missed_press(.6, False)
+            down.side_effect = lambda name: name == "right command"
+            age.return_value = .02
+            listener.missed_press(1, False)
+            self.assertIsNone(listener.missed_press(1.2, False))
+            age.return_value = 5
+            self.assertIsNone(listener.missed_press(2, False))
+
+    def test_default_hotkeys_dispatch_press_and_release(self):
+        events = []
+        listener = mac.HotkeyListener(
+            lambda mode: events.append(("press", mode)),
+            lambda mode: events.append(("release", mode)),
+            lambda: None,
+        )
+        with patch.object(mac, "MacKeyboardListener"):
+            listener.bind([("dictate", "right option"), ("translate", "right command")])
+        for key in (mac.pkb.Key.alt_r, mac.pkb.Key.cmd_r):
+            listener._press(key)
+            listener._release(key)
+        self.assertEqual(events, [
+            ("press", "dictate"), ("release", "dictate"),
+            ("press", "translate"), ("release", "translate"),
+        ])
+
+    def test_repeat_after_listener_exit_and_disabled_tap(self):
+        events = []
+        listener = mac.HotkeyListener(events.append, events.append, lambda: None)
+        with patch.object(mac, "MacKeyboardListener", side_effect=[Mock(), Mock()]) as factory:
+            listener.bind([("dictate", "right option"), ("translate", "right command")])
+            for attempt in range(3):
+                if attempt == 1:
+                    listener.listener.is_alive.return_value = False
+                    listener.ensure_listening()
+                if attempt == 2:
+                    with patch.object(Quartz, "CGEventTapIsEnabled", return_value=False), \
+                         patch.object(Quartz, "CGPreflightListenEventAccess", return_value=True), \
+                         patch.object(Quartz, "CGEventTapEnable") as enable:
+                        listener.ensure_listening()
+                        enable.assert_called_once_with(listener.listener._event_tap, True)
+                callbacks = factory.call_args.kwargs
+                for key in (mac.pkb.Key.alt_r, mac.pkb.Key.cmd_r):
+                    callbacks["on_press"](key)
+                    callbacks["on_release"](key)
+            self.assertEqual(factory.call_count, 2)
+        self.assertEqual(events, ["dictate", "dictate", "translate", "translate"] * 3)
+
+    def test_keyboard_event_tap_recovers_from_timeout(self):
+        listener = mac.MacKeyboardListener()
+        listener._event_tap = object()
+        with (
+            patch.object(Quartz, "CGPreflightListenEventAccess", return_value=True),
+            patch.object(Quartz, "CGEventTapEnable") as enable,
+        ):
+            listener._handler(None, Quartz.kCGEventTapDisabledByUserInput, None, None)
+            enable.assert_not_called()
+            listener._handler(None, Quartz.kCGEventTapDisabledByTimeout, None, None)
+
+        enable.assert_called_once_with(listener._event_tap, True)
+
+    def test_missing_right_option_release_finishes_recording_once(self):
+        token = object()
+        app = SimpleNamespace(
+            lock=RLock(), mac_press_token=token, held=True, recording=True,
+            ignore_release=False, locked=False, started_at=0,
+            root=Mock(), finish_recording=Mock(),
+        )
+        app.on_release = lambda mode: App.on_release(app, mode)
+        app.check_mac_hotkey_release = lambda *args: App.check_mac_hotkey_release(app, *args)
+        with (
+            patch.object(Quartz, "CGEventSourceKeyState", return_value=False) as key_state,
+            patch.object(Quartz, "CGEventSourceFlagsState", side_effect=[0x40, 0x20]),
+        ):
+            app.check_mac_hotkey_release(token, "dictate", "right option")
+            app.finish_recording.assert_not_called()
+            callback, *args = app.root.after.call_args.args[1:]
+            callback(*args)
+            callback(*args)
+
+        app.finish_recording.assert_called_once()
+        self.assertFalse(app.held)
+        self.assertIsNone(app.mac_press_token)
+        self.assertEqual(key_state.call_count, 2)
+        key_state.assert_called_with(Quartz.kCGEventSourceStateCombinedSessionState, 0x3D)

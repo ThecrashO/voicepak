@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 
 def delivery_functions(platform):
-    source_path = Path(__file__).resolve().parents[1] / "crash_flow.py"
+    source_path = Path(__file__).resolve().parents[1] / "myanmar_flow.py"
     tree = ast.parse(source_path.read_text(encoding="utf-8"))
     app = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "App")
     paste = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "paste_text")
