@@ -31,6 +31,27 @@ class MacHotkeyTest(unittest.TestCase):
         self.assertEqual([call.args for call in post.call_args_list],
                          [(Quartz.kCGSessionEventTap, key_down), (Quartz.kCGSessionEventTap, key_up)])
 
+    def test_missed_holds_and_shortcuts(self):
+        listener = mac.HotkeyListener(Mock(), Mock(), Mock())
+        pairs = [("dictate", "right option"), ("translate", "right command")]
+        with patch.object(mac, "MacKeyboardListener"):
+            listener.bind(pairs)
+        with patch.object(mac, "hotkey_is_down") as down, patch.object(
+                Quartz, "CGEventSourceSecondsSinceLastEventType", return_value=5) as age:
+            for mode, key in pairs * 50:
+                down.side_effect = lambda name: name == key
+                self.assertIsNone(listener.missed_press(0, False))
+                self.assertEqual(listener.missed_press(.2, False), mode)
+                self.assertIsNone(listener.missed_press(.5, False))
+                down.side_effect = lambda name: False
+                listener.missed_press(.6, False)
+            down.side_effect = lambda name: name == "right command"
+            age.return_value = .02
+            listener.missed_press(1, False)
+            self.assertIsNone(listener.missed_press(1.2, False))
+            age.return_value = 5
+            self.assertIsNone(listener.missed_press(2, False))
+
     def test_default_hotkeys_dispatch_press_and_release(self):
         events = []
         listener = mac.HotkeyListener(

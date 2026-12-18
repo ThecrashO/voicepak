@@ -226,7 +226,29 @@ class HotkeyListener:
     def bind(self, hotkeys):
         """hotkeys: [(mode, name)]."""
         self.keys = {KEY_NAMES[name.strip().lower()]: mode for mode, name in hotkeys if name and valid_hotkey(name)}
+        self.watch = {mode: name for mode, name in hotkeys
+                      if name and KEY_NAMES.get(name.strip().lower()) in (pkb.Key.alt_r, pkb.Key.cmd_r)}
+        self.pending = {}
         self.ensure_listening()
+
+    def missed_press(self, now, busy):
+        """Only recover a sustained, standalone modifier once per physical hold."""
+        for mode, name in self.watch.items():
+            if not hotkey_is_down(name):
+                self.pending.pop(mode, None)
+                continue
+            if busy or self.capture is not None:
+                self.pending[mode] = None
+                continue
+            start = self.pending.setdefault(mode, now)
+            if start is None or now - start < 0.15:
+                continue
+            self.pending[mode] = None
+            # Don't start dictation halfway through an ordinary shortcut.
+            age = Quartz.CGEventSourceSecondsSinceLastEventType(
+                Quartz.kCGEventSourceStateCombinedSessionState, Quartz.kCGEventKeyDown)
+            if age > now - start + 0.05:
+                return mode
 
     def ensure_listening(self):
         """Restore a stopped listener or disabled event tap between holds."""

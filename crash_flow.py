@@ -1819,6 +1819,8 @@ class App:
                 return  # auto-repeat while held
             self.held = True
             if IS_MAC:
+                self.ignore_release = False
+                self.hotkeys.pending[mode] = None
                 token = self.mac_press_token = object()
                 key = self.cfg["hotkey" if mode == "dictate" else "translate_hotkey"]
                 self.root.after(150, self.check_mac_hotkey_release, token, mode, key)
@@ -2046,6 +2048,18 @@ class App:
             self.tray.stop()
         self.ui.put(("quit",))
 
+    def check_mac_press(self):
+        try:
+            mode = self.hotkeys.missed_press(time.monotonic(), self.held or not self.enabled)
+            if mode:
+                log.info("Recovered missing macOS hotkey press (%s)", mode)
+                self.on_press(mode)
+        except Exception:
+            log.exception("Mac hotkey press recovery failed")
+            self.root.after(1000, self.check_mac_press)
+            return
+        self.root.after(50, self.check_mac_press)
+
     def check_mac_listener(self):
         try:
             self.hotkeys.ensure_listening()
@@ -2057,6 +2071,7 @@ class App:
         self.bind_hotkey()
         if IS_MAC:
             self.root.after(1000, self.check_mac_listener)
+            self.root.after(50, self.check_mac_press)
             # Tk already runs the Cocoa event loop on the main thread; the menu-bar icon
             # joins it, shown from this (main) thread rather than pystray's setup thread.
             plat.hide_dock_icon()
