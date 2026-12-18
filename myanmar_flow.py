@@ -404,23 +404,27 @@ class LiveTranscriber:
                 return self.close()
             threading.Thread(target=self.read, daemon=True).start()
             self.send({"activityStart": {}})
-            ending = False
-            while not ending:
-                parts = [self.chunks.get()]
-                while True:  # send whatever piled up as one message
-                    try:
-                        parts.append(self.chunks.get_nowait())
-                    except queue.Empty:
-                        break
-                ending = None in parts
-                pcm = b"".join(p for p in parts if p)
-                if pcm:
-                    self.send({"audio": {"data": base64.b64encode(pcm).decode(), "mimeType": f"audio/pcm;rate={SAMPLE_RATE}"}})
-            self.send({"activityEnd": {}})
+            self.stream_audio()
         except Exception as e:
             if not self.cancelled:
                 self.error = e
             self.done.set()
+
+    def stream_audio(self):
+        # The relay limits each JSON frame to 64 KiB. Even during a slow
+        # handshake, send at most 250 ms of mono PCM16 before base64 encoding.
+        frame_bytes = SAMPLE_RATE * 2 // 4
+        while not self.done.is_set():
+            pcm = self.chunks.get()
+            if pcm is None:
+                self.send({"activityEnd": {}})
+                return
+            for offset in range(0, len(pcm), frame_bytes):
+                if self.done.is_set():
+                    return
+                chunk = pcm[offset:offset + frame_bytes]
+                self.send({"audio": {"data": base64.b64encode(chunk).decode(),
+                                     "mimeType": f"audio/pcm;rate={SAMPLE_RATE}"}})
 
     def send(self, realtime_input):
         self.ws.send(json.dumps({"realtimeInput": realtime_input}))
